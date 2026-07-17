@@ -1,9 +1,8 @@
 pages:
   stage: deploy
-  image: alpine:latest
   script:
-    - mkdir -p public
-    - cp -r index.html css js public/
+    - New-Item -ItemType Directory -Force -Path public | Out-Null
+    - Copy-Item index.html,css,js -Destination public -Recurse -Force
   artifacts:
     paths:
       - public
