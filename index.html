@@ -29,16 +29,54 @@
     </div>
   </div>
   <nav class="tabnav" role="tablist" aria-label="Toolkit sections">
-    <button class="tab-btn active" data-tab="tab-converter" role="tab" aria-selected="true">Energy · Wavelength Converter</button>
+    <button class="tab-btn active" data-tab="tab-home" role="tab" aria-selected="true">Home</button>
+    <button class="tab-btn" data-tab="tab-converter" role="tab" aria-selected="false">Energy · Wavelength Converter</button>
     <button class="tab-btn" data-tab="tab-sizing" role="tab" aria-selected="false">Nanocrystal Sizing Curve</button>
     <button class="tab-btn" data-tab="tab-concentration" role="tab" aria-selected="false">Concentration</button>
+    <button class="tab-btn" data-tab="tab-fwhm" role="tab" aria-selected="false">Linewidth (FWHM)</button>
   </nav>
 </header>
 
 <main>
 
+  <!-- ============================== HOME ============================== -->
+  <section id="tab-home" class="tab-panel active">
+
+    <div class="home-hero">
+      <div class="brand-text home-hero-brand">
+        <span class="brand-name">gulo</span>
+        <span class="brand-version">v5.2</span>
+      </div>
+      <h1>NC Spectral Toolkit</h1>
+      <p>Small calculators for everyday colloidal-nanocrystal spectroscopy: unit conversions, sizing curves, concentration determination and peak-linewidth conversion — built on the models and material parameters used in the gulo v5.2 Python package.</p>
+    </div>
+
+    <div class="home-grid">
+      <button class="home-card" data-goto="tab-converter" type="button">
+        <span class="home-card-title">Energy · Wavelength Converter</span>
+        <span class="home-card-desc">A linked eV / nm / cm⁻¹ / THz calculator, plus two draggable electromagnetic-spectrum bars (UV-Vis-NIR, and gamma-ray to radio on a log scale).</span>
+        <span class="home-card-cta">Open →</span>
+      </button>
+      <button class="home-card" data-goto="tab-sizing" type="button">
+        <span class="home-card-title">Nanocrystal Sizing Curve</span>
+        <span class="home-card-desc">Convert between nanocrystal size and band-gap energy, with semi-empirical (Aubert), inverse-polynomial (Maes) and power-law (Akkerman) models across 15 materials.</span>
+        <span class="home-card-cta">Open →</span>
+      </button>
+      <button class="home-card" data-goto="tab-concentration" type="button">
+        <span class="home-card-title">Concentration</span>
+        <span class="home-card-desc">Formula-unit, mass and nanocrystal (particle) concentrations, from a direct value or from an absorbance measurement via Beer-Lambert.</span>
+        <span class="home-card-cta">Open →</span>
+      </button>
+      <button class="home-card" data-goto="tab-fwhm" type="button">
+        <span class="home-card-title">Linewidth (FWHM) Converter</span>
+        <span class="home-card-desc">Convert a peak's FWHM from nanometres to eV / meV / cm⁻¹ at a given peak position, accounting for the nonlinearity of E = hc/λ.</span>
+        <span class="home-card-cta">Open →</span>
+      </button>
+    </div>
+  </section>
+
   <!-- ============================== TAB 1 : CONVERTER ============================== -->
-  <section id="tab-converter" class="tab-panel active">
+  <section id="tab-converter" class="tab-panel">
 
     <div class="panel-grid">
 
@@ -387,6 +425,73 @@ N (units/NC) = ρ · V · N_A / M</code>
     </div>
   </section>
 
+  <!-- ============================== TAB 4 : FWHM CONVERTER ============================== -->
+  <section id="tab-fwhm" class="tab-panel">
+
+    <div class="panel-grid">
+
+      <div class="card">
+        <h2>Linewidth converter</h2>
+        <p class="hint">Convert a peak's FWHM from nanometres to energy units, at a given peak position.</p>
+
+        <div class="field-row">
+          <label for="fwhm-in-peak">Peak position</label>
+          <div class="input-unit">
+            <input type="text" inputmode="decimal" id="fwhm-in-peak" placeholder="500.0">
+            <span class="unit">nm</span>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <label for="fwhm-in-width">FWHM</label>
+          <div class="input-unit">
+            <input type="text" inputmode="decimal" id="fwhm-in-width" placeholder="20.0">
+            <span class="unit">nm</span>
+          </div>
+        </div>
+
+        <div class="method-note" id="fwhm-note"></div>
+      </div>
+
+      <div class="card">
+        <h2>Result</h2>
+        <p class="hint">The exact value accounts for the fact that E = hc/λ is nonlinear; the linear (Jacobian) approximation is the one most commonly quoted in papers.</p>
+
+        <div class="result-box">
+          <div class="result-line secondary">FWHM (exact)</div>
+          <div class="result-line" id="fwhm-result-exact">—</div>
+        </div>
+        <div class="result-box">
+          <div class="result-line secondary">FWHM (linear approximation)</div>
+          <div class="result-line" id="fwhm-result-approx">—</div>
+        </div>
+        <div class="result-box">
+          <div class="result-line secondary">In wavenumber</div>
+          <div class="result-line" id="fwhm-result-cm1">—</div>
+        </div>
+      </div>
+
+      <details class="card help-panel">
+        <summary>How is this calculated?</summary>
+
+        <div class="help-block">
+          <h3>Exact</h3>
+          <p>Convert both edges of the FWHM window to energy directly, then take the difference. This is the correct value — E(λ) is nonlinear, so the window is not symmetric in energy even though it is in wavelength:</p>
+          <code class="formula">ΔE = E(λ₀ − FWHM/2) − E(λ₀ + FWHM/2)
+    = 1239.842·[ 1/(λ₀ − FWHM/2) − 1/(λ₀ + FWHM/2) ]</code>
+        </div>
+
+        <div class="help-block">
+          <h3>Linear (Jacobian) approximation</h3>
+          <p>The version usually quoted in papers — accurate as long as FWHM ≪ λ₀ (it's the local slope |dE/dλ| times the width, and under-estimates the true value since E(λ) is convex):</p>
+          <code class="formula">ΔE ≈ |dE/dλ| · FWHM  =  (1239.842 / λ₀²) · FWHM</code>
+          <p class="fine">The two values are flagged if they differ by more than 2% — this happens once the FWHM becomes a sizeable fraction of the peak position (broad peaks, or peaks deep in the IR).</p>
+        </div>
+      </details>
+
+    </div>
+  </section>
+
 </main>
 
 <footer>
@@ -398,6 +503,7 @@ N (units/NC) = ρ · V · N_A / M</code>
 <script src="js/converter.js"></script>
 <script src="js/sizing.js"></script>
 <script src="js/concentration.js"></script>
+<script src="js/fwhm.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
