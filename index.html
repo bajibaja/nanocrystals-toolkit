@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gulo · NC Spectral Toolkit</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
+      <circle cx="20" cy="20" r="18" fill="none" stroke="url(#gradRing)" stroke-width="3"/>
+      <circle cx="20" cy="20" r="6" fill="url(#gradRing)"/>
+      <defs>
+        <linearGradient id="gradRing" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#7b2ff7"/>
+          <stop offset="25%" stop-color="#3aa0ff"/>
+          <stop offset="50%" stop-color="#33d69f"/>
+          <stop offset="75%" stop-color="#ffd23a"/>
+          <stop offset="100%" stop-color="#ff5c5c"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <div class="brand-text">
+      <span class="brand-name">gulo</span>
+      <span class="brand-version">v5.2</span>
+    </div>
+  </div>
+  <nav class="tabnav" role="tablist" aria-label="Toolkit sections">
+    <button class="tab-btn active" data-tab="tab-converter" role="tab" aria-selected="true">Energy · Wavelength Converter</button>
+    <button class="tab-btn" data-tab="tab-sizing" role="tab" aria-selected="false">Nanocrystal Sizing Curve</button>
+    <button class="tab-btn" data-tab="tab-concentration" role="tab" aria-selected="false">Concentration</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ============================== TAB 1 : CONVERTER ============================== -->
+  <section id="tab-converter" class="tab-panel active">
+
+    <div class="panel-grid">
+
+      <!-- Calculator -->
+      <div class="card calc-card">
+        <h2>Quick calculator</h2>
+        <p class="hint">Type in any field — the others update instantly. Values are linked to the spectrum bars below.</p>
+
+        <div class="field-row">
+          <label for="in-energy">Photon energy</label>
+          <div class="input-unit">
+            <input type="text" inputmode="decimal" id="in-energy" placeholder="2.480">
+            <span class="unit">eV</span>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <label for="in-wavelength">Wavelength</label>
+          <div class="input-unit">
+            <input type="text" inputmode="decimal" id="in-wavelength" placeholder="500.0">
+            <span class="unit">nm</span>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <label for="in-wavenumber">Wavenumber</label>
+          <div class="input-unit">
+            <input type="text" inputmode="decimal" id="in-wavenumber" placeholder="20000">
+            <span class="unit">cm⁻¹</span>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <label for="in-frequency">Frequency</label>
+          <div class="input-unit">
+            <input type="text" inputmode="decimal" id="in-frequency" placeholder="599.6">
+            <span class="unit">THz</span>
+          </div>
+        </div>
+
+        <button id="btn-reset" class="ghost-btn" type="button">Reset to 500 nm</button>
+      </div>
+
+      <!-- Spectrum widgets -->
+      <div class="card spectrum-card">
+        <h2>UV · Visible · NIR</h2>
+        <p class="hint">Drag the cursor, or click anywhere on the bar.</p>
+        <div id="widget-uvvisnir" class="spectrum-widget"></div>
+        <div id="readout-uvvisnir" class="spectrum-readout"></div>
+      </div>
+
+      <div class="card spectrum-card full-width">
+        <h2>Full electromagnetic spectrum</h2>
+        <p class="hint">Logarithmic wavelength scale, from γ-rays to radio waves.</p>
+        <div id="widget-full-em" class="spectrum-widget"></div>
+        <div id="readout-full-em" class="spectrum-readout"></div>
+      </div>
+
+      <details class="card help-panel">
+        <summary>How is this calculated?</summary>
+
+        <div class="help-block">
+          <h3>Energy</h3>
+          <p>Photon energy from wavelength, via E = hc/λ. Using hc/e = 1239.842 eV·nm:</p>
+          <code class="formula">E [eV]  =  1239.842 / λ [nm]</code>
+        </div>
+
+        <div class="help-block">
+          <h3>Wavenumber</h3>
+          <p>The wavenumber is simply the inverse of the wavelength, conventionally expressed per centimetre:</p>
+          <code class="formula">ṽ [cm⁻¹]  =  1 / λ [cm]  =  10⁷ / λ [nm]</code>
+        </div>
+
+        <div class="help-block">
+          <h3>Frequency</h3>
+          <p>From ν = c/λ, with c = 2.99792458×10¹⁷ nm/s:</p>
+          <code class="formula">ν [Hz]  =  2.99792458×10¹⁷ / λ [nm]</code>
+        </div>
+
+        <div class="help-block">
+          <h3>Spectrum band boundaries</h3>
+          <p>Conventional boundaries used to colour and label the two bars:</p>
+          <code class="formula">UV      200 – 380 nm
+Visible 380 – 750 nm     (true colour via the CIE-approximate wavelength→RGB mapping)
+NIR     750 – 2000 nm
+Gamma ray  &lt; 10 pm
+X-ray      10 pm – 10 nm
+Infrared   750 nm – 1 mm
+Microwave  1 mm – 1 m
+Radio      &gt; 1 m</code>
+          <p class="fine">Full-spectrum bar uses a log₁₀(λ) scale; the UV-Vis-NIR bar is linear in λ.</p>
+        </div>
+      </details>
+
+    </div>
+  </section>
+
+  <!-- ============================== TAB 2 : NC SIZING ============================== -->
+  <section id="tab-sizing" class="tab-panel">
+
+    <div class="panel-grid sizing-grid">
+
+      <div class="card sizing-controls">
+        <h2>Sizing curve</h2>
+        <p class="hint">Semi-empirical, inverse-polynomial and power-law models, parameterized in gulo v5.2.</p>
+
+        <div class="field-row">
+          <label for="sel-material">Material</label>
+          <select id="sel-material"></select>
+        </div>
+
+        <div class="field-row">
+          <label for="sel-method">Method</label>
+          <select id="sel-method"></select>
+        </div>
+
+        <div id="method-note" class="method-note"></div>
+
+        <div class="direction-toggle" id="direction-toggle">
+          <button type="button" class="dir-btn active" data-dir="e2d">Energy → Size</button>
+          <button type="button" class="dir-btn" data-dir="d2e">Size → Energy</button>
+        </div>
+
+        <div class="field-row" id="row-energy-input">
+          <label for="sizing-in-energy">Energy</label>
+          <div class="input-unit">
+            <input type="text" inputmode="decimal" id="sizing-in-energy" placeholder="2.40">
+            <span class="unit">eV</span>
+          </div>
+        </div>
+        <div class="field-row secondary-row" id="row-energy-wl">
+          <label for="sizing-in-wavelength">&nbsp;&nbsp;≈ wavelength</label>
+          <div class="input-unit">
+            <input type="text" inputmode="decimal" id="sizing-in-wavelength" placeholder="516.6">
+            <span class="unit">nm</span>
+          </div>
+        </div>
+
+        <div class="field-row" id="row-size-input">
+          <label for="sizing-in-size">Size</label>
+          <div class="input-unit">
+            <input type="text" inputmode="decimal" id="sizing-in-size" placeholder="8.0">
+            <span class="unit" id="sizing-size-unit">nm</span>
+          </div>
+        </div>
+
+        <div class="result-box" id="sizing-result">
+          <div class="result-line" id="result-primary">—</div>
+          <div class="result-line secondary" id="result-secondary"></div>
+          <div class="result-line secondary" id="result-tertiary"></div>
+        </div>
+
+        <div class="citation" id="method-citation"></div>
+      </div>
+
+      <div class="card sizing-plot-card">
+        <h2>Sizing curve plot</h2>
+        <p class="hint">Hover or drag along the curve to scrub through sizes/energies.</p>
+        <div id="sizing-plot" class="sizing-plot"></div>
+      </div>
+
+      <details class="card help-panel">
+        <summary>How is this calculated?</summary>
+
+        <div class="help-block">
+          <h3>Semi-empirical (Aubert et al.)</h3>
+          <p>Starting point: the gap E₁(d) sits above the bulk gap E₀ by a nonparabolicity-corrected confinement term, F(E₁)·f(d), where F(E₁) = E_fit·E₀/E₁ softens the correction as the gap grows. Solving for E₁ gives the closed form:</p>
+          <code class="formula">E₁(d) = ½ [ E₀ + √( E₀² + 4|E₀|·E_fit · e⁻ᵈ/ᵈ⁰ / (1 − e⁻ᵈ/ᵈ⁰)² ) ]
+
+E_fit = 2α·π²·Ry·a₀ / (ε∞·d₀)</code>
+          <p class="fine">Ry = 13.6057 eV (Rydberg energy), a₀ = 0.05292 nm (Bohr radius of hydrogen), α ≈ 0.7 (empirical non-parabolicity / Lifshitz–Slyosov size-distribution correction, fit across CdS/CdSe/PbS/PbSe). d₀ is the Bohr diameter — d_fit below is its experimentally refined value. |E₀| makes the same formula work for negative-gap materials like HgTe, where the gap must extrapolate to 0 eV, not to E₀, as d → ∞. Inverted analytically to get size from energy.</p>
+        </div>
+
+        <div class="help-block">
+          <h3>Inverse polynomial (Maes et al.)</h3>
+          <p>An empirical inverse-quadratic correction added to the bulk gap:</p>
+          <code class="formula">E₁(d) = E₀ + 1 / (α + β·d + γ·d²)</code>
+          <p class="fine">Purely empirical fit — interpolates well within the fitted size range, but (unlike Aubert et al.) is not meant to extrapolate outside it.</p>
+        </div>
+
+        <div class="help-block">
+          <h3>Power law (Akkerman et al.)</h3>
+          <p>A simple empirical power law relating size directly to the energy above the bulk gap:</p>
+          <code class="formula">d = A · (E₁ − E₀) ^ p</code>
+        </div>
+
+        <div class="help-block">
+          <h3>Cube ↔ sphere</h3>
+          <p>For cube-shaped nanocrystals (e.g. CsPbBr₃ nanocubes), an equivalent diameter is obtained by equalizing the quantum-confinement energy of a sphere and a cube, E<sub>Q,sphere</sub> = E<sub>Q,cube</sub>:</p>
+          <code class="formula">d_eq = (2/√3) · L</code>
+          <p class="fine">This equalizes confinement energy, not volume — true particle volume always uses the native shape (L³ for a cube, (π/6)·d³ for a sphere).</p>
+        </div>
+      </details>
+
+    </div>
+  </section>
+
+  <!-- ============================== TAB 3 : CONCENTRATION ============================== -->
+  <section id="tab-concentration" class="tab-panel">
+
+    <div class="panel-grid sizing-grid">
+
+      <div class="card">
+        <h2>Nanocrystal &amp; size</h2>
+        <p class="hint">Density and molar mass are ported from gulo v5.2 (gulo/materials.py).</p>
+
+        <div class="field-row">
+          <label for="conc-sel-material">Material</label>
+          <select id="conc-sel-material"></select>
+        </div>
+
+        <div class="field-row">
+          <label for="conc-in-size">Nanocrystal size</label>
+          <div class="input-unit">
+            <input type="text" inputmode="decimal" id="conc-in-size" placeholder="8.0">
+            <span class="unit" id="conc-size-unit">nm</span>
+          </div>
+        </div>
+        <button id="conc-btn-use-sizing" class="ghost-btn" type="button">↳ Use result from Sizing tab</button>
+        <div class="method-note" id="conc-size-info"></div>
+      </div>
+
+      <div class="card">
+        <h2>Formula-unit (precursor) concentration</h2>
+        <p class="hint">The concentration of Cs/Pb/halide "monomer" units in solution — either typed in directly, or derived from an absorbance measurement.</p>
+
+        <div class="direction-toggle" id="conc-mode-toggle">
+          <button type="button" class="dir-btn active" data-mode="direct">Direct input</button>
+          <button type="button" class="dir-btn" data-mode="absorbance">From absorbance</button>
+        </div>
+
+        <div id="conc-row-direct">
+          <div class="field-row">
+            <label for="conc-in-molar">Concentration</label>
+            <div class="input-unit">
+              <input type="text" inputmode="decimal" id="conc-in-molar" placeholder="1.0e-4">
+              <span class="unit">mol/L</span>
+            </div>
+          </div>
+          <div class="field-row secondary-row">
+            <label for="conc-in-mass">&nbsp;&nbsp;≈ mass concentration</label>
+            <div class="input-unit">
+              <input type="text" inputmode="decimal" id="conc-in-mass" placeholder="0.058">
+              <span class="unit">mg/mL</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="conc-row-absorbance" style="display:none;">
+          <div class="field-row">
+            <label for="conc-sel-wavelength">Wavelength (intrinsic ε)</label>
+            <select id="conc-sel-wavelength"></select>
+          </div>
+          <div class="field-row">
+            <label for="conc-in-absorbance">Absorbance A</label>
+            <div class="input-unit">
+              <input type="text" inputmode="decimal" id="conc-in-absorbance" placeholder="0.100">
+              <span class="unit">a.u.</span>
+            </div>
+          </div>
+          <div class="field-row">
+            <label for="conc-in-pathlength">Path length</label>
+            <div class="input-unit">
+              <input type="text" inputmode="decimal" id="conc-in-pathlength" value="1">
+              <span class="unit">cm</span>
+            </div>
+          </div>
+          <div class="method-note" id="conc-eps-note"></div>
+          <div class="result-box" id="conc-absorbance-result">
+            <div class="result-line secondary">Formula-unit concentration (from A = ε·c·l)</div>
+            <div class="result-line" id="conc-absorbance-molar">—</div>
+          </div>
+        </div>
+
+        <div class="citation" id="conc-citation"></div>
+      </div>
+
+      <div class="card full-width">
+        <h2>Nanocrystal (particle) concentration</h2>
+        <p class="hint">"Number of nuclei" = number of nanocrystal particles, computed from the formula-unit concentration divided by the number of formula units packed into one nanocrystal (from its density, molar mass and volume).</p>
+
+        <div class="panel-grid" style="grid-template-columns: 1fr 1fr; gap:16px;">
+          <div class="result-box">
+            <div class="result-line secondary">Formula units per nanocrystal</div>
+            <div class="result-line" id="conc-result-units">—</div>
+          </div>
+          <div class="result-box">
+            <div class="result-line secondary">Nanocrystal molar concentration</div>
+            <div class="result-line" id="conc-result-nc-molar">—</div>
+          </div>
+          <div class="result-box">
+            <div class="result-line secondary">Nanocrystal number concentration</div>
+            <div class="result-line" id="conc-result-nc-number">—</div>
+          </div>
+          <div class="result-box">
+            <div class="result-line secondary">Mass concentration (check)</div>
+            <div class="result-line" id="conc-result-mass">—</div>
+          </div>
+        </div>
+
+        <div class="field-row" style="margin-top:16px;">
+          <label for="conc-in-volume">Sample volume (optional, for a total particle count)</label>
+          <div class="input-unit">
+            <input type="text" inputmode="decimal" id="conc-in-volume" placeholder="e.g. 2.0">
+            <span class="unit">mL</span>
+          </div>
+        </div>
+        <div class="result-box" id="conc-total-box" style="display:none;">
+          <div class="result-line secondary">Total number of nanocrystals in sample</div>
+          <div class="result-line" id="conc-result-total">—</div>
+        </div>
+      </div>
+
+      <details class="card help-panel">
+        <summary>How is this calculated?</summary>
+
+        <div class="help-block">
+          <h3>Formula-unit concentration from absorbance</h3>
+          <p>Beer-Lambert law, using the material's intrinsic (molar) extinction coefficient ε at a given wavelength:</p>
+          <code class="formula">A = ε · c · l    ⟹    c [mol/L] = A / (ε [M⁻¹cm⁻¹] · l [cm])</code>
+        </div>
+
+        <div class="help-block">
+          <h3>Mass concentration</h3>
+          <p>g/L and mg/mL are numerically identical, so converting via the molar mass M needs no extra factor:</p>
+          <code class="formula">c_mass [mg/mL]  =  c [mol/L] · M [g/mol]</code>
+        </div>
+
+        <div class="help-block">
+          <h3>Formula units per nanocrystal</h3>
+          <p>From the nanocrystal's true volume (native shape — edge³ for a cube, not the confinement-equivalent sphere), its density and molar mass give the mass of one particle, hence the number of formula units (Cs/Pb/halide "monomers") it contains:</p>
+          <code class="formula">V = L³  (cube)   or   V = (π/6)·d³  (sphere)
+
+N (units/NC) = ρ · V · N_A / M</code>
+          <p class="fine">ρ = density (g/cm³), M = molar mass (g/mol), N_A = Avogadro's number. V must be converted from nm³ to cm³ (×10⁻²¹) first.</p>
+        </div>
+
+        <div class="help-block">
+          <h3>Nanocrystal (particle) concentration</h3>
+          <p>The precursor/monomer concentration divided by how many monomers make up one nanocrystal:</p>
+          <code class="formula">c_NC [mol/L]        =  c_monomer / N
+[particles/mL]  =  c_NC · N_A / 1000</code>
+        </div>
+      </details>
+
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <span>Built on top of <strong>gulo v5.2</strong> — sizing models: Aubert <em>et al.</em>, Nano Lett. 2022 (semi-empirical) · Maes <em>et al.</em> (inverse polynomial) · Akkerman <em>et al.</em>, Science 2022 (power law).</span>
+</footer>
+
+<script src="js/constants.js"></script>
+<script src="js/spectrum.js"></script>
+<script src="js/converter.js"></script>
+<script src="js/sizing.js"></script>
+<script src="js/concentration.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

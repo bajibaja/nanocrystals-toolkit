@@ -1,0 +1,607 @@
+// Tab 2: nanocrystal sizing curves.
+// Formulas and coefficients ported 1:1 from gulo v5.2 (gulo/nc_sizing.py, gulo/materials.py).
+
+const RY_EV = 13.605693122994;   // Rydberg energy, eV (CODATA)
+const A0_NM = 0.0529177210903;   // Bohr radius of hydrogen, nm (CODATA)
+const SE_ALPHA = 0.7;            // non-parabolicity / size-distribution correction (Aubert et al.)
+
+// ---- sizing models, ported from gulo/nc_sizing.py ---------------------------
+
+// Aubert et al., Nano Lett. 2022 — semi-empirical, gives an equivalent-sphere diameter.
+// Uses |E_0| in the correction term (not just E_0) so that negative-gap semiconductors
+// (e.g. HgTe, E_0 < 0) are handled the same way the paper does in going from eq 6 to eq
+// 8/9: the gap is forced to extrapolate to 0 eV for d -> infinity instead of to E_0. For
+// every positive-E_0 material |E_0| = E_0, so this is a no-op there (verified against
+// gulo's own utils.py, which already carried the abs()).
+function semiEmpirical_energyFromSize(d, p) {
+  const { E_0, eps_inf, d_Bohr } = p;
+  const E_fit = (2 * SE_ALPHA * Math.PI ** 2 * RY_EV * A0_NM) / (eps_inf * d_Bohr);
+  const ex = Math.exp(-d / d_Bohr);
+  const inside = E_0 ** 2 + (4 * Math.abs(E_0) * E_fit * ex) / Math.pow(1 - ex, 2);
+  return 0.5 * (E_0 + Math.sqrt(Math.max(inside, 0)));
+}
+function semiEmpirical_sizeFromEnergy(E, p) {
+  const { E_0, eps_inf, d_Bohr } = p;
+  const dE = Math.max(E - E_0, 1e-90);
+  const xsq = 1 + (2 * eps_inf * d_Bohr * E * dE) / (SE_ALPHA * Math.PI ** 2 * RY_EV * A0_NM * Math.abs(E_0));
+  const x = Math.sqrt(Math.max(xsq, 0));
+  if (x <= 1) return NaN;
+  return d_Bohr * Math.log((x + 1) / (x - 1));
+}
+
+// Akkerman et al., Science 2022 — power law: size = amplitude * (E - E_0)^power
+function power_sizeFromEnergy(E, p) {
+  const { E_0, amplitude, power } = p;
+  const base = E - E_0 > 0 ? E - E_0 : 1e-90;
+  return amplitude * Math.pow(base, power);
+}
+function power_energyFromSize(d, p) {
+  const { E_0, amplitude, power } = p;
+  const base = d / amplitude > 0 ? d / amplitude : 1e-90;
+  return E_0 + Math.pow(base, 1 / power);
+}
+
+// Maes et al. — inverse-polynomial law: size = 1 / (alpha*(E-E0)^gamma + beta) [solved as quadratic in 1/(E-E0)]
+function inversePoly_sizeFromEnergy(E, p) {
+  const { E_0, alpha, beta, gamma } = p;
+  const K = 1 / (E - E_0);
+  const a = gamma, b = beta, c = alpha - K;
+  let delta = b * b - 4 * a * c;
+  if (delta < 0) delta = 0;
+  const sq = Math.sqrt(delta);
+  const r1 = (-b + sq) / (2 * a);
+  const r2 = (-b - sq) / (2 * a);
+  return Math.min(r1, r2);
+}
+function inversePoly_energyFromSize(d, p) {
+  const { E_0, alpha, beta, gamma } = p;
+  return E_0 + 1 / (alpha + beta * d + gamma * d * d);
+}
+
+function energyFromSize(method, d) {
+  if (method.kind === "semiempirical") return semiEmpirical_energyFromSize(d, method.params);
+  if (method.kind === "power") return power_energyFromSize(d, method.params);
+  if (method.kind === "inversepoly") return inversePoly_energyFromSize(d, method.params);
+}
+function sizeFromEnergy(method, E) {
+  if (method.kind === "semiempirical") return semiEmpirical_sizeFromEnergy(E, method.params);
+  if (method.kind === "power") return power_sizeFromEnergy(E, method.params);
+  if (method.kind === "inversepoly") return inversePoly_sizeFromEnergy(E, method.params);
+}
+
+// ---- material library ---------------------------------------------------------
+// The 4 lead-halide perovskites below are ported 1:1 from gulo v5.2 (gulo/materials.py).
+// The elemental/binary semiconductors are added from Table 1 and Table 2 of Aubert et
+// al., Nano Lett. 2022, 22, 1778-1785 (the E_0 / eps_inf / d_fit columns, i.e. the
+// experimentally-refined Bohr diameter the paper itself recommends for sizing real QDs).
+// Note: Zn-chalcogenides (ZnS, ZnSe, ZnTe) were NOT among the materials tested in that
+// paper, so they are intentionally left out rather than guessed.
+
+const AUBERT_CIT = "T. Aubert et al., Nano Lett. 2022, 22, 1778–1785, doi:10.1021/acs.nanolett.2c00056";
+const AKKERMAN_CIT = "Q. A. Akkerman et al., Science 2022, 377, 1406–1412";
+const MAES_CIT = "J. Maes et al., J. Phys. Chem. Lett. 2018, 9, 3093–3097, doi:10.1021/acs.jpclett.8b01065";
+
+function aubertTable(n) {
+  return `${AUBERT_CIT} (Table ${n}, d_fit)`;
+}
+
+const MATERIALS = {
+  CsPbBr3: {
+    label: "CsPbBr₃",
+    fullName: "Cesium lead bromide",
+    methods: {
+      SemiEmpirical: {
+        label: "Semi-empirical (Aubert et al.)",
+        kind: "semiempirical", shape: "sphere",
+        params: { E_0: 2.38, eps_inf: 7.3, d_Bohr: 6.1 },
+        range: [2.2, 14], citation: AUBERT_CIT,
+      },
+      InverseQuadratic_Cube: {
+        label: "Inverse polynomial (Maes et al.)",
+        kind: "inversepoly", shape: "cube",
+        params: { E_0: 2.25, alpha: -1.26, beta: 0.996, gamma: -0.0324 },
+        range: [3, 16], citation: MAES_CIT,
+      },
+      PowerLaw_insitu: {
+        label: "Power law (Akkerman et al. form, in-situ fit)",
+        kind: "power", shape: "cube",
+        params: { E_0: 2.3815, amplitude: 1.904, power: -0.589 },
+        range: [3, 16], citation: `${AKKERMAN_CIT} (functional form); parameters fit in-situ, cf. F. Montanarella et al., Nano Lett. 2023, 23, 667–676`,
+      },
+    },
+  },
+  MAPbBr3: {
+    label: "MAPbBr₃",
+    fullName: "Methylammonium lead bromide",
+    methods: {
+      SemiEmpirical: {
+        label: "Semi-empirical (Aubert et al.)",
+        kind: "semiempirical", shape: "sphere",
+        params: { E_0: 2.38, eps_inf: 7.5, d_Bohr: 6.18 },
+        range: [2.2, 14], citation: AUBERT_CIT,
+      },
+    },
+  },
+  FAPbBr3: {
+    label: "FAPbBr₃",
+    fullName: "Formamidinium lead bromide",
+    methods: {
+      SemiEmpirical: {
+        label: "Semi-empirical (Aubert et al.)",
+        kind: "semiempirical", shape: "sphere",
+        params: { E_0: 2.35, eps_inf: 8.2, d_Bohr: 5.4 },
+        range: [2.0, 14], citation: AUBERT_CIT,
+      },
+      InverseQuadratic_sphere: {
+        label: "Inverse polynomial (Maes et al.)",
+        kind: "inversepoly", shape: "sphere",
+        params: { E_0: 2.225, alpha: -1.294, beta: 0.963, gamma: -0.025 },
+        range: [2.5, 15], citation: MAES_CIT,
+      },
+      PowerLaw_sphere: {
+        label: "Power law (Akkerman et al.)",
+        kind: "power", shape: "sphere",
+        params: { E_0: 2.303, amplitude: 2.102, power: -0.659 },
+        range: [2.5, 15], citation: AKKERMAN_CIT,
+      },
+    },
+  },
+  CsSnI3: {
+    label: "CsSnI₃",
+    fullName: "Cesium tin iodide",
+    methods: {},
+  },
+
+  // ---- Cd-, Pb-, Hg-, In- and Si-based QDs, from Aubert et al. Table 1 & 2 -----
+  CdS: {
+    label: "CdS",
+    fullName: "Cadmium sulfide",
+    methods: {
+      SemiEmpirical: {
+        label: "Semi-empirical (Aubert et al.)",
+        kind: "semiempirical", shape: "sphere",
+        params: { E_0: 2.471, eps_inf: 5.3, d_Bohr: 3.5 },
+        range: [1.5, 10], citation: aubertTable(1),
+      },
+    },
+  },
+  CdSe: {
+    label: "CdSe",
+    fullName: "Cadmium selenide (mixed / unknown polytype)",
+    methods: {
+      SemiEmpirical: {
+        label: "Semi-empirical (Aubert et al.)",
+        kind: "semiempirical", shape: "sphere",
+        params: { E_0: 1.698, eps_inf: 6.2, d_Bohr: 6.8 },
+        range: [1.5, 10], citation: aubertTable(1) + " — average of wurtzite/zinc-blende fits",
+      },
+    },
+  },
+  "CdSe-wz": {
+    label: "CdSe (wurtzite)",
+    fullName: "Cadmium selenide, wurtzite polytype",
+    methods: {
+      SemiEmpirical: {
+        label: "Semi-empirical (Aubert et al.)",
+        kind: "semiempirical", shape: "sphere",
+        params: { E_0: 1.736, eps_inf: 6.2, d_Bohr: 5.4 },
+        range: [1.5, 10], citation: aubertTable(1),
+      },
+    },
+  },
+  "CdSe-zb": {
+    label: "CdSe (zinc blende)",
+    fullName: "Cadmium selenide, zinc-blende polytype",
+    methods: {
+      SemiEmpirical: {
+        label: "Semi-empirical (Aubert et al.)",
+        kind: "semiempirical", shape: "sphere",
+        params: { E_0: 1.660, eps_inf: 6.2, d_Bohr: 7.7 },
+        range: [1.5, 10], citation: aubertTable(1),
+      },
+    },
+  },
+  CdTe: {
+    label: "CdTe",
+    fullName: "Cadmium telluride",
+    methods: {
+      SemiEmpirical: {
+        label: "Semi-empirical (Aubert et al.)",
+        kind: "semiempirical", shape: "sphere",
+        params: { E_0: 1.50, eps_inf: 7.1, d_Bohr: 8.9 },
+        range: [2, 12], citation: aubertTable(2),
+      },
+    },
+  },
+  PbS: {
+    label: "PbS",
+    fullName: "Lead sulfide",
+    methods: {
+      SemiEmpirical: {
+        label: "Semi-empirical (Aubert et al.)",
+        kind: "semiempirical", shape: "sphere",
+        params: { E_0: 0.42, eps_inf: 17.4, d_Bohr: 54 },
+        range: [2, 15], citation: aubertTable(1),
+      },
+    },
+  },
+  PbSe: {
+    label: "PbSe",
+    fullName: "Lead selenide",
+    methods: {
+      SemiEmpirical: {
+        label: "Semi-empirical (Aubert et al.)",
+        kind: "semiempirical", shape: "sphere",
+        params: { E_0: 0.31, eps_inf: 23.6, d_Bohr: 82 },
+        range: [2, 15], citation: aubertTable(1),
+      },
+    },
+  },
+  PbTe: {
+    label: "PbTe",
+    fullName: "Lead telluride",
+    methods: {
+      SemiEmpirical: {
+        label: "Semi-empirical (Aubert et al.)",
+        kind: "semiempirical", shape: "sphere",
+        params: { E_0: 0.32, eps_inf: 33.4, d_Bohr: 103 },
+        range: [2, 15], citation: aubertTable(2) + " — paper notes predicted sizes run ~1–2 nm large for PbTe",
+      },
+    },
+  },
+  InP: {
+    label: "InP",
+    fullName: "Indium phosphide",
+    methods: {
+      SemiEmpirical: {
+        label: "Semi-empirical (Aubert et al.)",
+        kind: "semiempirical", shape: "sphere",
+        params: { E_0: 1.345, eps_inf: 9.5, d_Bohr: 12.3 },
+        range: [1.5, 12], citation: aubertTable(2),
+      },
+    },
+  },
+  Si: {
+    label: "Si",
+    fullName: "Silicon (indirect gap)",
+    methods: {
+      SemiEmpirical: {
+        label: "Semi-empirical (Aubert et al.)",
+        kind: "semiempirical", shape: "sphere",
+        params: { E_0: 1.105, eps_inf: 11.6, d_Bohr: 9.2 },
+        range: [3, 12], citation: aubertTable(2) + " — fitted to PL data, valid for d > 3 nm",
+      },
+    },
+  },
+  HgTe: {
+    label: "HgTe",
+    fullName: "Mercury telluride (negative-gap / semimetal)",
+    methods: {
+      SemiEmpirical: {
+        label: "Semi-empirical (Aubert et al.)",
+        kind: "semiempirical", shape: "sphere",
+        params: { E_0: -0.32, eps_inf: 14, d_Bohr: 73 },
+        range: [2, 20], citation: aubertTable(2) + " — bulk gap is negative (inverted band structure); the optical gap extrapolates to 0 eV, not to E_0, for large sizes",
+      },
+    },
+  },
+};
+
+// ---- plot ---------------------------------------------------------------
+
+function buildSizingPlot(container, { sizes, energies, xLabel, yLabel, marker, curveColor, method, onScrub }) {
+  const W = 620, H = 400;
+  const mL = 62, mR = 20, mT = 20, mB = 50;
+  const plotW = W - mL - mR, plotH = H - mT - mB;
+
+  const xs = sizes, ys = energies;
+  let xMin = Math.min(...xs), xMax = Math.max(...xs);
+  let yMin = Math.min(...ys, marker ? marker.y : Infinity);
+  let yMax = Math.max(...ys, marker ? marker.y : -Infinity);
+  const yPad = (yMax - yMin) * 0.1 || 0.1;
+  yMin -= yPad; yMax += yPad;
+
+  const xPix = (x) => mL + ((x - xMin) / (xMax - xMin)) * plotW;
+  const yPix = (y) => mT + (1 - (y - yMin) / (yMax - yMin)) * plotH;
+  const xOfPix = (px) => xMin + ((px - mL) / plotW) * (xMax - xMin);
+
+  const svg = el("svg", {
+    viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "xMidYMid meet",
+    class: "sizing-plot-svg",
+  });
+
+  // gridlines + ticks
+  const NTICKS = 6;
+  for (let i = 0; i <= NTICKS; i++) {
+    const xv = xMin + (i / NTICKS) * (xMax - xMin);
+    const x = xPix(xv);
+    svg.appendChild(el("line", { x1: x, x2: x, y1: mT, y2: mT + plotH, stroke: "#232a33", "stroke-width": 1 }));
+    const t = el("text", { x, y: mT + plotH + 18, "text-anchor": "middle", fill: "#8a94a3", "font-size": "11" });
+    t.textContent = xv.toFixed(1);
+    svg.appendChild(t);
+  }
+  for (let i = 0; i <= 5; i++) {
+    const yv = yMin + (i / 5) * (yMax - yMin);
+    const y = yPix(yv);
+    svg.appendChild(el("line", { x1: mL, x2: mL + plotW, y1: y, y2: y, stroke: "#232a33", "stroke-width": 1 }));
+    const t = el("text", { x: mL - 8, y: y + 4, "text-anchor": "end", fill: "#8a94a3", "font-size": "11" });
+    t.textContent = yv.toFixed(2);
+    svg.appendChild(t);
+  }
+
+  // axes
+  svg.appendChild(el("line", { x1: mL, x2: mL, y1: mT, y2: mT + plotH, stroke: "#5c6673", "stroke-width": 1.2 }));
+  svg.appendChild(el("line", { x1: mL, x2: mL + plotW, y1: mT + plotH, y2: mT + plotH, stroke: "#5c6673", "stroke-width": 1.2 }));
+
+  // axis labels
+  const xl = el("text", { x: mL + plotW / 2, y: H - 8, "text-anchor": "middle", fill: "#e8edf3", "font-size": "12" });
+  xl.textContent = xLabel;
+  svg.appendChild(xl);
+  const yl = el("text", {
+    x: 16, y: mT + plotH / 2, "text-anchor": "middle", fill: "#e8edf3", "font-size": "12",
+    transform: `rotate(-90 16 ${mT + plotH / 2})`,
+  });
+  yl.textContent = yLabel;
+  svg.appendChild(yl);
+
+  // curve
+  let d = "";
+  xs.forEach((x, i) => {
+    const px = xPix(x), py = yPix(ys[i]);
+    d += (i === 0 ? "M" : "L") + px.toFixed(1) + "," + py.toFixed(1) + " ";
+  });
+  svg.appendChild(el("path", { d, fill: "none", stroke: curveColor || "#3aa0ff", "stroke-width": 2.4 }));
+
+  // marker (always built so it can be cheaply repositioned on hover, without
+  // rebuilding the whole plot every pointermove)
+  const hasMarker = marker && isFinite(marker.x) && isFinite(marker.y);
+  const markerVLine = el("line", { y1: mT, y2: mT + plotH, stroke: "#ffd23a", "stroke-width": 1, "stroke-dasharray": "4 3", opacity: hasMarker ? "0.6" : "0" });
+  const markerHLine = el("line", { x1: mL, x2: mL + plotW, stroke: "#ffd23a", "stroke-width": 1, "stroke-dasharray": "4 3", opacity: hasMarker ? "0.6" : "0" });
+  const markerDot = el("circle", { r: 6, fill: "#ffd23a", stroke: "#0f1216", "stroke-width": 2, opacity: hasMarker ? "1" : "0" });
+  svg.appendChild(markerVLine);
+  svg.appendChild(markerHLine);
+  svg.appendChild(markerDot);
+
+  function placeMarker(xVal, yVal) {
+    const mx = xPix(Math.min(Math.max(xVal, xMin), xMax));
+    const my = yPix(Math.min(Math.max(yVal, yMin), yMax));
+    markerVLine.setAttribute("x1", mx); markerVLine.setAttribute("x2", mx);
+    markerVLine.setAttribute("opacity", "0.6");
+    markerHLine.setAttribute("y1", my); markerHLine.setAttribute("y2", my);
+    markerHLine.setAttribute("opacity", "0.6");
+    markerDot.setAttribute("cx", mx); markerDot.setAttribute("cy", my);
+    markerDot.setAttribute("opacity", "1");
+  }
+  if (hasMarker) placeMarker(marker.x, marker.y);
+
+  // hover/drag cursor: scrub along the curve, mirroring the spectrum widgets in the
+  // Converter tab (plain hover moves it on a mouse; pointerdown+capture lets touch drag).
+  if (method && onScrub) {
+    function handleMove(clientX) {
+      const rect = svg.getBoundingClientRect();
+      const px = ((clientX - rect.left) / rect.width) * W;
+      const size = Math.min(Math.max(xOfPix(px), xMin), xMax);
+      const energy = energyFromSize(method, size);
+      if (!isFinite(energy)) return;
+      placeMarker(size, energy);
+      onScrub(size, energy);
+    }
+    svg.addEventListener("pointerdown", (e) => { svg.setPointerCapture(e.pointerId); handleMove(e.clientX); });
+    svg.addEventListener("pointermove", (e) => handleMove(e.clientX));
+    svg.style.cursor = "crosshair";
+  }
+
+  container.innerHTML = "";
+  container.appendChild(svg);
+}
+
+// ---- UI wiring -------------------------------------------------------------
+
+(function () {
+  const selMaterial = document.getElementById("sel-material");
+  const selMethod = document.getElementById("sel-method");
+  const methodNote = document.getElementById("method-note");
+  const dirButtons = document.querySelectorAll(".dir-btn");
+  const rowEnergyInput = document.getElementById("row-energy-input");
+  const rowEnergyWl = document.getElementById("row-energy-wl");
+  const rowSizeInput = document.getElementById("row-size-input");
+  const sizingInEnergy = document.getElementById("sizing-in-energy");
+  const sizingInWavelength = document.getElementById("sizing-in-wavelength");
+  const sizingInSize = document.getElementById("sizing-in-size");
+  const sizingSizeUnit = document.getElementById("sizing-size-unit");
+  const resultPrimary = document.getElementById("result-primary");
+  const resultSecondary = document.getElementById("result-secondary");
+  const resultTertiary = document.getElementById("result-tertiary");
+  const citationEl = document.getElementById("method-citation");
+  const plotContainer = document.getElementById("sizing-plot");
+
+  let direction = "e2d";
+  let lastResult = null;
+
+  for (const key in MATERIALS) {
+    const opt = document.createElement("option");
+    opt.value = key;
+    opt.textContent = `${MATERIALS[key].label} — ${MATERIALS[key].fullName}`;
+    selMaterial.appendChild(opt);
+  }
+
+  function currentMaterial() { return MATERIALS[selMaterial.value]; }
+  function currentMethod() {
+    const mat = currentMaterial();
+    return mat ? mat.methods[selMethod.value] : null;
+  }
+
+  function populateMethods() {
+    const mat = currentMaterial();
+    selMethod.innerHTML = "";
+    const keys = Object.keys(mat.methods);
+    if (keys.length === 0) {
+      const opt = document.createElement("option");
+      opt.textContent = "No method available";
+      selMethod.appendChild(opt);
+      selMethod.disabled = true;
+      methodNote.textContent = `No sizing-curve coefficients are parameterized for ${mat.label} in gulo v5.2 yet.`;
+      methodNote.classList.add("warn");
+    } else {
+      selMethod.disabled = false;
+      methodNote.classList.remove("warn");
+      keys.forEach((k) => {
+        const opt = document.createElement("option");
+        opt.value = k;
+        opt.textContent = mat.methods[k].label;
+        selMethod.appendChild(opt);
+      });
+    }
+    updateMethodNote();
+  }
+
+  function updateMethodNote() {
+    const method = currentMethod();
+    if (!method) { citationEl.textContent = ""; return; }
+    const shapeTxt = method.shape === "cube"
+      ? "Returns a nanocube edge length."
+      : "Returns an equivalent-sphere diameter.";
+    methodNote.textContent = `${shapeTxt} Valid roughly over ${method.range[0]}–${method.range[1]} nm.`;
+    citationEl.textContent = method.citation;
+  }
+
+  function setDirection(dir) {
+    direction = dir;
+    dirButtons.forEach((b) => b.classList.toggle("active", b.dataset.dir === dir));
+    rowEnergyInput.style.display = dir === "e2d" ? "" : "none";
+    rowEnergyWl.style.display = dir === "e2d" ? "" : "none";
+    rowSizeInput.style.display = dir === "d2e" ? "" : "none";
+    compute();
+  }
+  dirButtons.forEach((b) => b.addEventListener("click", () => setDirection(b.dataset.dir)));
+
+  function compute() {
+    const method = currentMethod();
+    if (!method) {
+      resultPrimary.textContent = "—";
+      resultSecondary.textContent = "";
+      resultTertiary.textContent = "";
+      plotContainer.innerHTML = "";
+      return;
+    }
+
+    let sizeVal, energyVal;
+    if (direction === "e2d") {
+      energyVal = parseFloat(sizingInEnergy.value);
+      if (!isFinite(energyVal) || energyVal <= method.params.E_0) {
+        resultPrimary.textContent = "Enter an energy above the bulk gap (E₀ = " + method.params.E_0.toFixed(3) + " eV)";
+        resultSecondary.textContent = "";
+        resultTertiary.textContent = "";
+      } else {
+        sizeVal = sizeFromEnergy(method, energyVal);
+        renderResult(sizeVal, energyVal, method);
+      }
+    } else {
+      sizeVal = parseFloat(sizingInSize.value);
+      if (!isFinite(sizeVal) || sizeVal <= 0) {
+        resultPrimary.textContent = "Enter a size in nm";
+        resultSecondary.textContent = "";
+        resultTertiary.textContent = "";
+      } else {
+        energyVal = energyFromSize(method, sizeVal);
+        renderResult(sizeVal, energyVal, method);
+      }
+    }
+
+    renderPlot(method, isFinite(sizeVal) ? sizeVal : null, isFinite(energyVal) ? energyVal : null);
+
+    if (isFinite(sizeVal) && sizeVal > 0) {
+      lastResult = {
+        size: sizeVal, energy: isFinite(energyVal) ? energyVal : null,
+        shape: method.shape, materialKey: selMaterial.value,
+      };
+    }
+  }
+
+  function renderResult(size, energy, method) {
+    if (direction === "e2d") {
+      const unitLabel = method.shape === "cube" ? "nm cube edge" : "nm diameter";
+      resultPrimary.textContent = `${fmt(size, 4)} ${unitLabel}`;
+      // NB: gulo's own "equivalent sphere diameter" (2/sqrt3 * edge) equalizes the
+      // confinement energy of a cube and a sphere (Aubert et al., eq. for E_Q); it does
+      // NOT conserve volume. True particle volume must use the native shape (edge^3 for
+      // a cube), matching what gulo's notebooks actually do (see step4_gulo_reprocessing).
+      if (method.shape === "cube") {
+        const dEquiv = Shape.cubeToSphere(size);
+        const trueVolume = Math.pow(size, 3);
+        resultSecondary.textContent = `volume ≈ ${fmt(trueVolume, 4)} nm³`;
+        resultTertiary.textContent = `≈ ${fmt(dEquiv, 4)} nm confinement-equivalent sphere diameter`;
+      } else {
+        const edgeEquiv = Shape.sphereToCube(size);
+        const trueVolume = Shape.volSphere(size);
+        resultSecondary.textContent = `volume ≈ ${fmt(trueVolume, 4)} nm³`;
+        resultTertiary.textContent = `≈ ${fmt(edgeEquiv, 4)} nm confinement-equivalent cube edge`;
+      }
+    } else {
+      resultPrimary.textContent = `${fmt(energy, 4)} eV`;
+      resultSecondary.textContent = `≈ ${fmt(Conv.evToNm(energy), 5)} nm  ·  ${fmt(Conv.evToNm(energy) ? 1e7 / Conv.evToNm(energy) : NaN, 5)} cm⁻¹`;
+      resultTertiary.textContent = "";
+    }
+  }
+
+  function renderPlot(method, size, energy) {
+    const [lo, hi] = method.range;
+    const N = 120;
+    const sizes = [], energies = [];
+    for (let i = 0; i <= N; i++) {
+      const s = lo + (i / N) * (hi - lo);
+      const e = energyFromSize(method, s);
+      if (isFinite(e)) { sizes.push(s); energies.push(e); }
+    }
+    const xLabel = method.shape === "cube" ? "Cube edge length (nm)" : "Equivalent-sphere diameter (nm)";
+    let marker = null;
+    if (size != null && energy != null) marker = { x: size, y: energy };
+    buildSizingPlot(plotContainer, {
+      sizes, energies, xLabel, yLabel: "Band-gap energy (eV)", marker, curveColor: "#3aa0ff",
+      method,
+      // Dragging/hovering the plot itself is a second way to explore the curve: it
+      // writes straight back into the input fields (without rebuilding the plot on
+      // every pointer move — only the marker is repositioned during the scrub).
+      onScrub: (scrubSize, scrubEnergy) => {
+        if (direction === "e2d") {
+          sizingInEnergy.value = fmt(scrubEnergy, 4);
+          sizingInWavelength.value = fmt(Conv.evToNm(scrubEnergy), 5);
+        } else {
+          sizingInSize.value = fmt(scrubSize, 4);
+        }
+        renderResult(scrubSize, scrubEnergy, method);
+        lastResult = { size: scrubSize, energy: scrubEnergy, shape: method.shape, materialKey: selMaterial.value };
+      },
+    });
+  }
+
+  selMaterial.addEventListener("change", () => { populateMethods(); compute(); });
+  selMethod.addEventListener("change", () => { updateMethodNote(); compute(); });
+
+  sizingInEnergy.addEventListener("input", () => {
+    const v = parseFloat(sizingInEnergy.value);
+    if (isFinite(v) && v > 0) sizingInWavelength.value = fmt(Conv.evToNm(v), 5);
+    compute();
+  });
+  sizingInWavelength.addEventListener("input", () => {
+    const v = parseFloat(sizingInWavelength.value);
+    if (isFinite(v) && v > 0) {
+      sizingInEnergy.value = fmt(Conv.nmToEv(v), 4);
+      compute();
+    }
+  });
+  sizingInSize.addEventListener("input", compute);
+
+  // init
+  selMaterial.value = "CsPbBr3";
+  populateMethods();
+  selMethod.value = "SemiEmpirical";
+  sizingInEnergy.value = "2.55";
+  sizingInWavelength.value = fmt(Conv.evToNm(2.55), 5);
+  sizingInSize.value = "8.0";
+  setDirection("e2d");
+
+  window.GuloSizing = {
+    getLastResult: () => lastResult,
+  };
+})();
