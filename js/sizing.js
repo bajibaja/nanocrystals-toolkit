@@ -4,7 +4,6 @@
 const RY_EV = 13.605693122994;   // Rydberg energy, eV (CODATA)
 const A0_NM = 0.0529177210903;   // Bohr radius of hydrogen, nm (CODATA)
 const SE_ALPHA = 0.7;            // non-parabolicity / size-distribution correction (Aubert et al.)
-const CSPBBR3_MONOLAYER_NM = 0.5874; // pseudo-cubic lattice constant of CsPbBr3, nm/monolayer
 
 // ---- sizing models, ported from gulo/nc_sizing.py ---------------------------
 
@@ -124,9 +123,9 @@ const MATERIALS = {
     methods: {
       InverseQuadratic: {
         label: "Inverse polynomial (Tao et al.)",
-        kind: "inversepoly", shape: "platelet",
+        kind: "inversepoly", shape: "edge",
         params: { E_0: 2.6712, alpha: 4.04478, beta: 1.72225, gamma: 0.06591 },
-        range: [1, 6],
+        range: [2, 30],
         citation: "Tao et al. (unpublished); coefficients from gulo v5.2 materials.py",
       },
     },
@@ -318,7 +317,7 @@ const MATERIALS = {
 
 // ---- plot ---------------------------------------------------------------
 
-function buildSizingPlot(container, { sizes, energies, xLabel, yLabel, marker, curveColor, method, onScrub }) {
+function buildSizingPlot(container, { sizes, energies, xLabel, yLabel, marker, curveColor, method, recommendedRange, onScrub }) {
   const W = 620, H = 400;
   const mL = 62, mR = 20, mT = 20, mB = 50;
   const plotW = W - mL - mR, plotH = H - mT - mB;
@@ -373,13 +372,29 @@ function buildSizingPlot(container, { sizes, energies, xLabel, yLabel, marker, c
   yl.textContent = yLabel;
   svg.appendChild(yl);
 
-  // curve
-  let d = "";
+  // curve — split into a solid segment within the model's citation-recommended range
+  // and dashed/faded segments for whatever the user has extended the plot range into.
+  const color = curveColor || "#3aa0ff";
+  const [recLo, recHi] = recommendedRange || [xMin, xMax];
+  function segPath(indices) {
+    let d = "";
+    indices.forEach((i, j) => {
+      const px = xPix(xs[i]), py = yPix(ys[i]);
+      d += (j === 0 ? "M" : "L") + px.toFixed(1) + "," + py.toFixed(1) + " ";
+    });
+    return d;
+  }
+  const belowIdx = [], withinIdx = [], aboveIdx = [];
   xs.forEach((x, i) => {
-    const px = xPix(x), py = yPix(ys[i]);
-    d += (i === 0 ? "M" : "L") + px.toFixed(1) + "," + py.toFixed(1) + " ";
+    if (x < recLo) belowIdx.push(i);
+    else if (x > recHi) aboveIdx.push(i);
+    else withinIdx.push(i);
   });
-  svg.appendChild(el("path", { d, fill: "none", stroke: curveColor || "#3aa0ff", "stroke-width": 2.4 }));
+  if (belowIdx.length && withinIdx.length) belowIdx.push(withinIdx[0]);
+  if (aboveIdx.length && withinIdx.length) aboveIdx.unshift(withinIdx[withinIdx.length - 1]);
+  if (belowIdx.length > 1) svg.appendChild(el("path", { d: segPath(belowIdx), fill: "none", stroke: color, "stroke-width": 2, "stroke-dasharray": "5 4", opacity: "0.5" }));
+  if (withinIdx.length > 1) svg.appendChild(el("path", { d: segPath(withinIdx), fill: "none", stroke: color, "stroke-width": 2.4 }));
+  if (aboveIdx.length > 1) svg.appendChild(el("path", { d: segPath(aboveIdx), fill: "none", stroke: color, "stroke-width": 2, "stroke-dasharray": "5 4", opacity: "0.5" }));
 
   // marker (always built so it can be cheaply repositioned on hover, without
   // rebuilding the whole plot every pointermove)
@@ -443,6 +458,9 @@ function buildSizingPlot(container, { sizes, energies, xLabel, yLabel, marker, c
   const resultTertiary = document.getElementById("result-tertiary");
   const citationEl = document.getElementById("method-citation");
   const plotContainer = document.getElementById("sizing-plot");
+  const plotMinInput = document.getElementById("sizing-plot-min");
+  const plotMaxInput = document.getElementById("sizing-plot-max");
+  const plotResetBtn = document.getElementById("sizing-plot-reset");
 
   let direction = "e2d";
   let lastResult = null;
@@ -489,10 +507,11 @@ function buildSizingPlot(container, { sizes, energies, xLabel, yLabel, marker, c
     if (!method) { citationEl.textContent = ""; return; }
     const shapeTxt = {
       cube: "Returns a nanocube edge length.",
-      platelet: "Returns a nanoplatelet thickness (confined in one dimension only).",
+      edge: "Returns a lateral platelet edge length (not the thickness).",
     }[method.shape] || "Returns an equivalent-sphere diameter.";
     methodNote.textContent = `${shapeTxt} Valid roughly over ${method.range[0]}–${method.range[1]} nm.`;
     citationEl.textContent = method.citation;
+    resetPlotRange();
   }
 
   function setDirection(dir) {
@@ -550,7 +569,7 @@ function buildSizingPlot(container, { sizes, energies, xLabel, yLabel, marker, c
 
   function renderResult(size, energy, method) {
     if (direction === "e2d") {
-      const unitLabel = { cube: "nm cube edge", platelet: "nm thickness" }[method.shape] || "nm diameter";
+      const unitLabel = { cube: "nm cube edge", edge: "nm lateral edge" }[method.shape] || "nm diameter";
       resultPrimary.textContent = `${fmt(size, 4)} ${unitLabel}`;
       // NB: gulo's own "equivalent sphere diameter" (2/sqrt3 * edge) equalizes the
       // confinement energy of a cube and a sphere (Aubert et al., eq. for E_Q); it does
@@ -561,12 +580,13 @@ function buildSizingPlot(container, { sizes, energies, xLabel, yLabel, marker, c
         const trueVolume = Math.pow(size, 3);
         resultSecondary.textContent = `volume ≈ ${fmt(trueVolume, 4)} nm³`;
         resultTertiary.textContent = `≈ ${fmt(dEquiv, 4)} nm confinement-equivalent sphere diameter`;
-      } else if (method.shape === "platelet") {
-        // Nanoplatelets are confined in one dimension only (thickness) - lateral size
-        // isn't part of this sizing curve, so there's no well-defined 3D volume here.
-        const monolayers = size / CSPBBR3_MONOLAYER_NM;
-        resultSecondary.textContent = `≈ ${fmt(monolayers, 3)} monolayers (at ${CSPBBR3_MONOLAYER_NM} nm/monolayer)`;
-        resultTertiary.textContent = "Lateral size is not part of this sizing curve, so no 3D volume is computed.";
+      } else if (method.shape === "edge") {
+        // Nanoplatelets are anisotropic (thin sheets): this is the lateral edge length,
+        // not the thickness. Unlike a true nanocube, edge^3 does not give the real
+        // particle volume here (true volume needs the thickness too, which is not part
+        // of this sizing curve), so no volume is reported.
+        resultSecondary.textContent = "Lateral edge length — thickness is a separate quantity, not part of this sizing curve.";
+        resultTertiary.textContent = "";
       } else {
         const edgeEquiv = Shape.sphereToCube(size);
         const trueVolume = Shape.volSphere(size);
@@ -580,9 +600,22 @@ function buildSizingPlot(container, { sizes, energies, xLabel, yLabel, marker, c
     }
   }
 
+  // The plot range defaults to the method's citation-recommended range, but the user
+  // can widen (or narrow) it via the min/max fields to see more of the curve, e.g. to
+  // check extrapolated behaviour. That recommended range is still shown (as a solid vs.
+  // dashed curve) regardless of how far the display range is stretched.
+  function resetPlotRange() {
+    const method = currentMethod();
+    if (!method) return;
+    plotMinInput.value = method.range[0];
+    plotMaxInput.value = method.range[1];
+  }
+
   function renderPlot(method, size, energy) {
-    const [lo, hi] = method.range;
-    const N = 120;
+    let lo = parseFloat(plotMinInput.value);
+    let hi = parseFloat(plotMaxInput.value);
+    if (!isFinite(lo) || !isFinite(hi) || hi <= lo) { lo = method.range[0]; hi = method.range[1]; }
+    const N = 160;
     const sizes = [], energies = [];
     for (let i = 0; i <= N; i++) {
       const s = lo + (i / N) * (hi - lo);
@@ -591,13 +624,13 @@ function buildSizingPlot(container, { sizes, energies, xLabel, yLabel, marker, c
     }
     const xLabel = {
       cube: "Cube edge length (nm)",
-      platelet: "Platelet thickness (nm)",
+      edge: "Lateral edge length (nm)",
     }[method.shape] || "Equivalent-sphere diameter (nm)";
     let marker = null;
     if (size != null && energy != null) marker = { x: size, y: energy };
     buildSizingPlot(plotContainer, {
       sizes, energies, xLabel, yLabel: "Band-gap energy (eV)", marker, curveColor: "#3aa0ff",
-      method,
+      method, recommendedRange: method.range,
       // Dragging/hovering the plot itself is a second way to explore the curve: it
       // writes straight back into the input fields (without rebuilding the plot on
       // every pointer move — only the marker is repositioned during the scrub).
@@ -616,6 +649,10 @@ function buildSizingPlot(container, { sizes, energies, xLabel, yLabel, marker, c
 
   selMaterial.addEventListener("change", () => { populateMethods(); compute(); });
   selMethod.addEventListener("change", () => { updateMethodNote(); compute(); });
+
+  plotMinInput.addEventListener("input", compute);
+  plotMaxInput.addEventListener("input", compute);
+  plotResetBtn.addEventListener("click", () => { resetPlotRange(); compute(); });
 
   sizingInEnergy.addEventListener("input", () => {
     const v = parseFloat(sizingInEnergy.value);

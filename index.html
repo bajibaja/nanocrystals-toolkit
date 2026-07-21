@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gulo · NC Spectral Toolkit</title>
+<title>Quantum Dot Toolkit</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
 <link rel="stylesheet" href="css/style.css">
 </head>
@@ -45,11 +45,8 @@
   <section id="tab-home" class="tab-panel active">
 
     <div class="home-hero">
-      <div class="brand-text home-hero-brand">
-        <span class="brand-name">gulo</span>
-        <span class="brand-version">v5.2</span>
-      </div>
-      <h1>NC Spectral Toolkit</h1>
+      <h1>Quantum Dot Toolkit</h1>
+      <div class="home-hero-powered">Powered by <span class="brand-name">gulo</span> <span class="brand-version">v5.2</span></div>
       <p>Small calculators for everyday colloidal-nanocrystal spectroscopy: unit conversions, sizing curves, concentration determination and peak-linewidth conversion — built on the models and material parameters used in the gulo v5.2 Python package.</p>
     </div>
 
@@ -269,7 +266,14 @@
 
       <div class="card sizing-plot-card">
         <h2>Sizing curve plot</h2>
-        <p class="hint">Hover or drag along the curve to scrub through sizes/energies.</p>
+        <p class="hint">Hover or drag along the curve to scrub through sizes/energies. The dashed portion, if any, is extrapolated beyond the range the model was fitted/validated over.</p>
+        <div class="plot-range-row">
+          <label for="sizing-plot-min">Plot range</label>
+          <div class="input-unit"><input type="text" inputmode="decimal" id="sizing-plot-min"><span class="unit">nm</span></div>
+          <span class="plot-range-dash">–</span>
+          <div class="input-unit"><input type="text" inputmode="decimal" id="sizing-plot-max"><span class="unit">nm</span></div>
+          <button id="sizing-plot-reset" class="ghost-btn" type="button">Reset</button>
+        </div>
         <div id="sizing-plot" class="sizing-plot"></div>
       </div>
 
