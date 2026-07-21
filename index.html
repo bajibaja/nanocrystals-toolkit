@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Gulo · NC Spectral Toolkit</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -34,6 +35,7 @@
     <button class="tab-btn" data-tab="tab-sizing" role="tab" aria-selected="false">Nanocrystal Sizing Curve</button>
     <button class="tab-btn" data-tab="tab-concentration" role="tab" aria-selected="false">Concentration</button>
     <button class="tab-btn" data-tab="tab-fwhm" role="tab" aria-selected="false">Linewidth (FWHM)</button>
+    <button class="tab-btn" data-tab="tab-references" role="tab" aria-selected="false">References</button>
   </nav>
 </header>
 
@@ -53,21 +55,52 @@
 
     <div class="home-grid">
       <button class="home-card" data-goto="tab-converter" type="button">
+        <svg class="home-card-icon" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="3" y="13" width="28" height="8" rx="2" fill="url(#icon-grad-spectrum)"/>
+          <line x1="17" y1="8" x2="17" y2="26" stroke="#ffffff" stroke-width="2"/>
+          <circle cx="17" cy="17" r="2.6" fill="#ffffff" stroke="#0f1216" stroke-width="1"/>
+          <defs>
+            <linearGradient id="icon-grad-spectrum" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#7b2ff7"/>
+              <stop offset="35%" stop-color="#3aa0ff"/>
+              <stop offset="65%" stop-color="#33d69f"/>
+              <stop offset="100%" stop-color="#ff5c5c"/>
+            </linearGradient>
+          </defs>
+        </svg>
         <span class="home-card-title">Energy · Wavelength Converter</span>
         <span class="home-card-desc">A linked eV / nm / cm⁻¹ / THz calculator, plus two draggable electromagnetic-spectrum bars (UV-Vis-NIR, and gamma-ray to radio on a log scale).</span>
         <span class="home-card-cta">Open →</span>
       </button>
       <button class="home-card" data-goto="tab-sizing" type="button">
+        <svg class="home-card-icon" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M4 8 C 10 8, 12 24, 30 26" stroke="#3aa0ff" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          <circle cx="12" cy="12.3" r="2.6" fill="#ffd23a"/>
+          <circle cx="25" cy="25.4" r="4.2" fill="#ffd23a" opacity="0.85"/>
+        </svg>
         <span class="home-card-title">Nanocrystal Sizing Curve</span>
         <span class="home-card-desc">Convert between nanocrystal size and band-gap energy, with semi-empirical (Aubert), inverse-polynomial (Maes) and power-law (Akkerman) models across 15 materials.</span>
         <span class="home-card-cta">Open →</span>
       </button>
       <button class="home-card" data-goto="tab-concentration" type="button">
+        <svg class="home-card-icon" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M13 4h8v7l7 14a2 2 0 0 1-1.8 3H7.8A2 2 0 0 1 6 25l7-14V4z" stroke="#33d69f" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M9.5 20h15" stroke="#33d69f" stroke-width="2"/>
+          <circle cx="14" cy="24" r="1.4" fill="#33d69f"/>
+          <circle cx="19.5" cy="26" r="1.1" fill="#33d69f"/>
+          <circle cx="17" cy="22.3" r="1" fill="#33d69f"/>
+        </svg>
         <span class="home-card-title">Concentration</span>
-        <span class="home-card-desc">Formula-unit, mass and nanocrystal (particle) concentrations, from a direct value or from an absorbance measurement via Beer-Lambert.</span>
+        <span class="home-card-desc">Formula-unit, mass and nanocrystal (particle) concentrations, from a direct value or from an absorbance measurement.</span>
         <span class="home-card-cta">Open →</span>
       </button>
       <button class="home-card" data-goto="tab-fwhm" type="button">
+        <svg class="home-card-icon" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M3 26 C 9 26, 11 6, 17 6 C 23 6, 25 26, 31 26" stroke="#ff5c5c" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          <line x1="10.5" y1="16" x2="23.5" y2="16" stroke="#e8edf3" stroke-width="1.4" stroke-dasharray="2 2"/>
+          <path d="M10.5 16l2.2 -1.5M10.5 16l2.2 1.5" stroke="#e8edf3" stroke-width="1.2" stroke-linecap="round"/>
+          <path d="M23.5 16l-2.2 -1.5M23.5 16l-2.2 1.5" stroke="#e8edf3" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
         <span class="home-card-title">Linewidth (FWHM) Converter</span>
         <span class="home-card-desc">Convert a peak's FWHM from nanometres to eV / meV / cm⁻¹ at a given peak position, accounting for the nonlinearity of E = hc/λ.</span>
         <span class="home-card-cta">Open →</span>
@@ -141,32 +174,34 @@
         <div class="help-block">
           <h3>Energy</h3>
           <p>Photon energy from wavelength, via E = hc/λ. Using hc/e = 1239.842 eV·nm:</p>
-          <code class="formula">E [eV]  =  1239.842 / λ [nm]</code>
+          <div class="formula">\[ E\,[\text{eV}] \;=\; \frac{1239.842}{\lambda\,[\text{nm}]} \]</div>
         </div>
 
         <div class="help-block">
           <h3>Wavenumber</h3>
           <p>The wavenumber is simply the inverse of the wavelength, conventionally expressed per centimetre:</p>
-          <code class="formula">ṽ [cm⁻¹]  =  1 / λ [cm]  =  10⁷ / λ [nm]</code>
+          <div class="formula">\[ \tilde\nu\,[\text{cm}^{-1}] \;=\; \frac{1}{\lambda\,[\text{cm}]} \;=\; \frac{10^{7}}{\lambda\,[\text{nm}]} \]</div>
         </div>
 
         <div class="help-block">
           <h3>Frequency</h3>
           <p>From ν = c/λ, with c = 2.99792458×10¹⁷ nm/s:</p>
-          <code class="formula">ν [Hz]  =  2.99792458×10¹⁷ / λ [nm]</code>
+          <div class="formula">\[ \nu\,[\text{Hz}] \;=\; \frac{2.99792458\times10^{17}}{\lambda\,[\text{nm}]} \]</div>
         </div>
 
         <div class="help-block">
           <h3>Spectrum band boundaries</h3>
           <p>Conventional boundaries used to colour and label the two bars:</p>
-          <code class="formula">UV      200 – 380 nm
-Visible 380 – 750 nm     (true colour via the CIE-approximate wavelength→RGB mapping)
-NIR     750 – 2000 nm
-Gamma ray  &lt; 10 pm
-X-ray      10 pm – 10 nm
-Infrared   750 nm – 1 mm
-Microwave  1 mm – 1 m
-Radio      &gt; 1 m</code>
+          <table class="ref-table">
+            <tr><td>UV</td><td>200 – 380 nm</td></tr>
+            <tr><td>Visible</td><td>380 – 750 nm — true colour via the CIE-approximate wavelength→RGB mapping</td></tr>
+            <tr><td>NIR</td><td>750 – 2000 nm</td></tr>
+            <tr><td>Gamma ray</td><td>&lt; 10 pm</td></tr>
+            <tr><td>X-ray</td><td>10 pm – 10 nm</td></tr>
+            <tr><td>Infrared</td><td>750 nm – 1 mm</td></tr>
+            <tr><td>Microwave</td><td>1 mm – 1 m</td></tr>
+            <tr><td>Radio</td><td>&gt; 1 m</td></tr>
+          </table>
           <p class="fine">Full-spectrum bar uses a log₁₀(λ) scale; the UV-Vis-NIR bar is linear in λ.</p>
         </div>
       </details>
@@ -244,29 +279,28 @@ Radio      &gt; 1 m</code>
         <div class="help-block">
           <h3>Semi-empirical (Aubert et al.)</h3>
           <p>Starting point: the gap E₁(d) sits above the bulk gap E₀ by a nonparabolicity-corrected confinement term, F(E₁)·f(d), where F(E₁) = E_fit·E₀/E₁ softens the correction as the gap grows. Solving for E₁ gives the closed form:</p>
-          <code class="formula">E₁(d) = ½ [ E₀ + √( E₀² + 4|E₀|·E_fit · e⁻ᵈ/ᵈ⁰ / (1 − e⁻ᵈ/ᵈ⁰)² ) ]
-
-E_fit = 2α·π²·Ry·a₀ / (ε∞·d₀)</code>
-          <p class="fine">Ry = 13.6057 eV (Rydberg energy), a₀ = 0.05292 nm (Bohr radius of hydrogen), α ≈ 0.7 (empirical non-parabolicity / Lifshitz–Slyosov size-distribution correction, fit across CdS/CdSe/PbS/PbSe). d₀ is the Bohr diameter — d_fit below is its experimentally refined value. |E₀| makes the same formula work for negative-gap materials like HgTe, where the gap must extrapolate to 0 eV, not to E₀, as d → ∞. Inverted analytically to get size from energy.</p>
+          <div class="formula">\[ E_1(d) = \frac{1}{2}\left[ E_0 + \sqrt{\,E_0^{2} + \dfrac{4|E_0|\,E_{fit}\;e^{-d/d_0}}{\left(1-e^{-d/d_0}\right)^{2}}\,} \right] \]
+\[ E_{fit} = \frac{2\alpha\pi^{2} R_y a_0}{\varepsilon_\infty\, d_0} \]</div>
+          <p class="fine">R<sub>y</sub> = 13.6057 eV (Rydberg energy), a₀ = 0.05292 nm (Bohr radius of hydrogen), α ≈ 0.7 (empirical non-parabolicity / Lifshitz–Slyosov size-distribution correction, fit across CdS/CdSe/PbS/PbSe). d₀ is the Bohr diameter — d_fit below is its experimentally refined value. |E₀| makes the same formula work for negative-gap materials like HgTe, where the gap must extrapolate to 0 eV, not to E₀, as d → ∞. Inverted analytically to get size from energy.</p>
         </div>
 
         <div class="help-block">
           <h3>Inverse polynomial (Maes et al.)</h3>
           <p>An empirical inverse-quadratic correction added to the bulk gap:</p>
-          <code class="formula">E₁(d) = E₀ + 1 / (α + β·d + γ·d²)</code>
+          <div class="formula">\[ E_1(d) = E_0 + \frac{1}{\alpha + \beta d + \gamma d^{2}} \]</div>
           <p class="fine">Purely empirical fit — interpolates well within the fitted size range, but (unlike Aubert et al.) is not meant to extrapolate outside it.</p>
         </div>
 
         <div class="help-block">
           <h3>Power law (Akkerman et al.)</h3>
           <p>A simple empirical power law relating size directly to the energy above the bulk gap:</p>
-          <code class="formula">d = A · (E₁ − E₀) ^ p</code>
+          <div class="formula">\[ d = A \,(E_1 - E_0)^{\,p} \]</div>
         </div>
 
         <div class="help-block">
           <h3>Cube ↔ sphere</h3>
           <p>For cube-shaped nanocrystals (e.g. CsPbBr₃ nanocubes), an equivalent diameter is obtained by equalizing the quantum-confinement energy of a sphere and a cube, E<sub>Q,sphere</sub> = E<sub>Q,cube</sub>:</p>
-          <code class="formula">d_eq = (2/√3) · L</code>
+          <div class="formula">\[ d_{eq} = \frac{2}{\sqrt{3}}\, L \]</div>
           <p class="fine">This equalizes confinement energy, not volume — true particle volume always uses the native shape (L³ for a cube, (π/6)·d³ for a sphere).</p>
         </div>
       </details>
@@ -394,31 +428,31 @@ E_fit = 2α·π²·Ry·a₀ / (ε∞·d₀)</code>
         <summary>How is this calculated?</summary>
 
         <div class="help-block">
-          <h3>Formula-unit concentration from absorbance</h3>
-          <p>Beer-Lambert law, using the material's intrinsic (molar) extinction coefficient ε at a given wavelength:</p>
-          <code class="formula">A = ε · c · l    ⟹    c [mol/L] = A / (ε [M⁻¹cm⁻¹] · l [cm])</code>
+          <h3>Nanocrystal volume fraction from absorbance</h3>
+          <p>The relevant coefficient in gulo's <code>materials.py</code> is μ, an <em>intrinsic</em> (linear) absorption coefficient in cm⁻¹ — the absorption coefficient of the pure nanocrystal material itself, not a molar extinction coefficient. Absorbance then relates to the nanocrystal volume fraction φ as (Maes <em>et al.</em>, <em>Chem. Mater.</em> 2018, 30, 3952–3962):</p>
+          <div class="formula">\[ A = \frac{\mu\, l\, \varphi}{\ln 10} \quad\Longrightarrow\quad \varphi = \frac{A \ln 10}{\mu\, l} \]</div>
+          <p class="fine">μ in cm⁻¹, l = path length in cm, φ = dimensionless nanocrystal volume fraction.</p>
         </div>
 
         <div class="help-block">
-          <h3>Mass concentration</h3>
-          <p>g/L and mg/mL are numerically identical, so converting via the molar mass M needs no extra factor:</p>
-          <code class="formula">c_mass [mg/mL]  =  c [mol/L] · M [g/mol]</code>
+          <h3>Mass and molar (formula-unit) concentration</h3>
+          <p>Mass concentration follows directly from the volume fraction and the material's density; molar concentration then follows from the molar mass:</p>
+          <div class="formula">\[ c_{mass} = \varphi \cdot \rho \qquad\qquad c = \frac{c_{mass}}{M} \]</div>
+          <p class="fine">ρ in g/cm³ gives c_mass in g/cm³ — the calculator converts g/cm³ → mg/mL (≡ g/L) with a ×1000 factor before dividing by M [g/mol] to get c in mol/L.</p>
         </div>
 
         <div class="help-block">
           <h3>Formula units per nanocrystal</h3>
           <p>From the nanocrystal's true volume (native shape — edge³ for a cube, not the confinement-equivalent sphere), its density and molar mass give the mass of one particle, hence the number of formula units (Cs/Pb/halide "monomers") it contains:</p>
-          <code class="formula">V = L³  (cube)   or   V = (π/6)·d³  (sphere)
-
-N (units/NC) = ρ · V · N_A / M</code>
+          <div class="formula">\[ V = L^{3}\ (\text{cube}) \quad\text{or}\quad V = \frac{\pi}{6} d^{3}\ (\text{sphere}) \]
+\[ N\ (\text{units/NC}) = \frac{\rho\, V\, N_A}{M} \]</div>
           <p class="fine">ρ = density (g/cm³), M = molar mass (g/mol), N_A = Avogadro's number. V must be converted from nm³ to cm³ (×10⁻²¹) first.</p>
         </div>
 
         <div class="help-block">
           <h3>Nanocrystal (particle) concentration</h3>
           <p>The precursor/monomer concentration divided by how many monomers make up one nanocrystal:</p>
-          <code class="formula">c_NC [mol/L]        =  c_monomer / N
-[particles/mL]  =  c_NC · N_A / 1000</code>
+          <div class="formula">\[ c_{NC}\,[\text{mol/L}] = \frac{c_{monomer}}{N} \qquad\qquad [\text{particles/mL}] = \frac{c_{NC}\, N_A}{1000} \]</div>
         </div>
       </details>
 
@@ -477,17 +511,82 @@ N (units/NC) = ρ · V · N_A / M</code>
         <div class="help-block">
           <h3>Exact</h3>
           <p>Convert both edges of the FWHM window to energy directly, then take the difference. This is the correct value — E(λ) is nonlinear, so the window is not symmetric in energy even though it is in wavelength:</p>
-          <code class="formula">ΔE = E(λ₀ − FWHM/2) − E(λ₀ + FWHM/2)
-    = 1239.842·[ 1/(λ₀ − FWHM/2) − 1/(λ₀ + FWHM/2) ]</code>
+          <div class="formula">\[ \Delta E = E\!\left(\lambda_0 - \tfrac{\text{FWHM}}{2}\right) - E\!\left(\lambda_0 + \tfrac{\text{FWHM}}{2}\right) = 1239.842\left[\dfrac{1}{\lambda_0-\frac{\text{FWHM}}{2}} - \dfrac{1}{\lambda_0+\frac{\text{FWHM}}{2}}\right] \]</div>
         </div>
 
         <div class="help-block">
           <h3>Linear (Jacobian) approximation</h3>
           <p>The version usually quoted in papers — accurate as long as FWHM ≪ λ₀ (it's the local slope |dE/dλ| times the width, and under-estimates the true value since E(λ) is convex):</p>
-          <code class="formula">ΔE ≈ |dE/dλ| · FWHM  =  (1239.842 / λ₀²) · FWHM</code>
+          <div class="formula">\[ \Delta E \approx \left|\frac{dE}{d\lambda}\right|\cdot \text{FWHM} = \frac{1239.842}{\lambda_0^{2}}\cdot \text{FWHM} \]</div>
           <p class="fine">The two values are flagged if they differ by more than 2% — this happens once the FWHM becomes a sizeable fraction of the peak position (broad peaks, or peaks deep in the IR).</p>
         </div>
       </details>
+
+    </div>
+  </section>
+
+  <!-- ============================== TAB 5 : REFERENCES ============================== -->
+  <section id="tab-references" class="tab-panel">
+
+    <div class="panel-grid">
+
+      <div class="card full-width">
+        <h2>Software</h2>
+        <p class="hint">All calculators on this site reimplement the models and material parameters shipped in gulo v5.2.</p>
+        <div class="ref-item">
+          <div class="ref-title">gulo — spectroscopic data processing &amp; analysis for colloidal nanocrystals</div>
+          <div class="ref-meta">B. Aymoz, ETH Zürich. Python package: loading/processing time-resolved UV-Vis-NIR data, nanocrystal sizing curves, material parameters, plotting.</div>
+          <a class="ref-link" href="https://gitlab.ethz.ch/baymoz/gulo-project" target="_blank" rel="noopener">gitlab.ethz.ch/baymoz/gulo-project →</a>
+        </div>
+        <div class="ref-item">
+          <div class="ref-title">This toolkit's own source code</div>
+          <a class="ref-link" href="https://gitlab.ethz.ch/baymoz/nanocrystals-toolkit" target="_blank" rel="noopener">gitlab.ethz.ch/baymoz/nanocrystals-toolkit →</a>
+        </div>
+      </div>
+
+      <div class="card full-width">
+        <h2>Sizing-curve models</h2>
+
+        <div class="ref-item">
+          <div class="ref-title">General Expression for the Size-Dependent Optical Properties of Quantum Dots</div>
+          <div class="ref-meta">T. Aubert, A. A. Golovatenko, M. Samoli, L. Lermusiaux, T. Zinn, B. Abécassis, A. V. Rodina, Z. Hens. <em>Nano Lett.</em> <strong>2022</strong>, <em>22</em>, 1778–1785.</div>
+          <a class="ref-link" href="https://doi.org/10.1021/acs.nanolett.2c00056" target="_blank" rel="noopener">doi.org/10.1021/acs.nanolett.2c00056 →</a>
+          <div class="ref-note">Semi-empirical sizing function (Tables 1 &amp; 2 supply the CdS/CdSe/CdTe/PbS/PbSe/PbTe/InP/Si/HgTe parameters used on the Sizing tab).</div>
+        </div>
+
+        <div class="ref-item">
+          <div class="ref-title">Light Absorption Coefficient of CsPbBr₃ Perovskite Nanocrystals</div>
+          <div class="ref-meta">J. Maes, L. Balcaen, E. Drijvers, Q. Zhao, J. De Roo, A. Vantomme, F. Vanhaecke, P. Geiregat, Z. Hens. <em>J. Phys. Chem. Lett.</em> <strong>2018</strong>, <em>9</em>, 3093–3097.</div>
+          <a class="ref-link" href="https://doi.org/10.1021/acs.jpclett.8b01065" target="_blank" rel="noopener">doi.org/10.1021/acs.jpclett.8b01065 →</a>
+          <div class="ref-note">Source of the CsPbBr₃ inverse-polynomial sizing coefficients and its intrinsic absorption coefficients μ(λ).</div>
+        </div>
+
+        <div class="ref-item">
+          <div class="ref-title">Controlling the nucleation and growth kinetics of lead halide perovskite quantum dots</div>
+          <div class="ref-meta">Q. A. Akkerman <em>et al. Science</em> <strong>2022</strong>, <em>377</em>, 1406–1412.</div>
+          <div class="ref-note">Power-law sizing functional form.</div>
+        </div>
+
+        <div class="ref-item">
+          <div class="ref-title">Montanarella <em>et al.</em>, <em>Nano Lett.</em> <strong>2023</strong>, <em>23</em>, 667–676</div>
+          <div class="ref-note">In-situ power-law fit used for CsPbBr₃ ("PowerLaw_insitu").</div>
+        </div>
+
+        <div class="ref-item">
+          <div class="ref-title">Temperature-Dependent Optical Band Gap in CsPbBr₃, MAPbBr₃, and FAPbBr₃ Single Crystals</div>
+          <div class="ref-meta">G. Mannino <em>et al. J. Phys. Chem. Lett.</em> <strong>2020</strong>, <em>11</em>, 2490–2496.</div>
+          <div class="ref-note">Source of the bulk optical band gap E₀ = 2.38 eV used for CsPbBr₃.</div>
+        </div>
+      </div>
+
+      <div class="card full-width">
+        <h2>Concentration determination</h2>
+        <div class="ref-item">
+          <div class="ref-title">Size and Concentration Determination of Colloidal Nanocrystals by Small-Angle X-ray Scattering</div>
+          <div class="ref-meta">J. Maes <em>et al. Chem. Mater.</em> <strong>2018</strong>, <em>30</em>, 3952–3962.</div>
+          <div class="ref-note">Source of the nanocrystal volume-fraction form of Beer-Lambert (A = μlφ/ln 10) used on the Concentration tab. (No verified DOI on hand — cited via title/journal/volume/pages only.)</div>
+        </div>
+      </div>
 
     </div>
   </section>
@@ -505,5 +604,21 @@ N (units/NC) = ρ · V · N_A / M</code>
 <script src="js/concentration.js"></script>
 <script src="js/fwhm.js"></script>
 <script src="js/main.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    if (window.renderMathInElement) {
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: "\\[", right: "\\]", display: true },
+          { left: "\\(", right: "\\)", display: false },
+        ],
+        throwOnError: false,
+      });
+    }
+  });
+</script>
 </body>
 </html>

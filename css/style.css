@@ -6,8 +6,8 @@
   --border: #2a323d;
   --border-soft: #232a33;
   --text: #e8edf3;
-  --text-dim: #8a94a3;
-  --text-faint: #5c6673;
+  --text-dim: #a7b0bc;
+  --text-faint: #8b96a2;
   --accent: #ffd23a;
   --accent-2: #3aa0ff;
   --radius: 10px;
@@ -354,17 +354,30 @@ select {
 
 .formula {
   display: block;
-  font-family: var(--mono);
-  font-size: 12.5px;
   color: var(--text);
   background: var(--bg-input);
   border: 1px solid var(--border);
   border-radius: 6px;
-  padding: 8px 12px;
+  padding: 10px 14px;
   margin: 6px 0;
   overflow-x: auto;
-  white-space: pre;
+  overflow-y: hidden;
 }
+
+.formula .katex-display {
+  margin: 6px 0;
+  color: var(--text);
+}
+
+.formula .katex-display:first-child {
+  margin-top: 2px;
+}
+
+.formula .katex-display:last-child {
+  margin-bottom: 2px;
+}
+
+.formula .katex { color: var(--text); font-size: 1em; }
 
 .help-block .fine {
   font-size: 11px;
@@ -466,6 +479,7 @@ footer em { color: var(--text-dim); font-style: normal; }
   padding: 20px 22px;
   cursor: pointer;
   font-family: inherit;
+  color: var(--text);
   transition: border-color 0.15s ease, transform 0.15s ease;
 }
 
@@ -474,9 +488,15 @@ footer em { color: var(--text-dim); font-style: normal; }
   transform: translateY(-1px);
 }
 
+.home-card-icon {
+  width: 34px;
+  height: 34px;
+}
+
 .home-card-title {
   font-size: 15.5px;
   font-weight: 700;
+  color: var(--text);
 }
 
 .home-card-desc {
@@ -490,4 +510,72 @@ footer em { color: var(--text-dim); font-style: normal; }
   font-size: 12.5px;
   font-weight: 600;
   color: var(--accent-2);
+}
+
+/* ---------- reference table (help panels) ---------- */
+.ref-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  margin: 6px 0;
+}
+
+.ref-table td {
+  padding: 5px 10px 5px 0;
+  border-bottom: 1px solid var(--border-soft);
+  vertical-align: top;
+}
+
+.ref-table td:first-child {
+  font-family: var(--mono);
+  color: var(--text);
+  font-weight: 600;
+  white-space: nowrap;
+  width: 1%;
+}
+
+.ref-table td:last-child {
+  color: var(--text-dim);
+}
+
+/* ---------- references tab ---------- */
+.ref-item {
+  padding: 14px 0;
+  border-top: 1px solid var(--border-soft);
+}
+
+.ref-item:first-of-type {
+  border-top: none;
+  padding-top: 0;
+}
+
+.ref-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.ref-meta {
+  font-size: 12.5px;
+  color: var(--text-dim);
+  line-height: 1.55;
+  margin-bottom: 4px;
+}
+
+.ref-link {
+  display: inline-block;
+  font-size: 12.5px;
+  font-family: var(--mono);
+  color: var(--accent-2);
+  text-decoration: none;
+  margin-bottom: 4px;
+}
+
+.ref-link:hover { text-decoration: underline; }
+
+.ref-note {
+  font-size: 12px;
+  color: var(--text-faint);
+  line-height: 1.5;
 }

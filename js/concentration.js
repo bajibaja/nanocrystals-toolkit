@@ -1,34 +1,39 @@
 // Tab 3: nanocrystal / precursor concentration calculator.
-// Density, molar mass and intrinsic (molar) absorption coefficients are ported 1:1
-// from gulo v5.2 (gulo/materials.py). Those epsilon values were determined for CsPbBr3
-// by Maes et al., J. Phys. Chem. Lett. 2018, 9, 3093-3097 (SAXS-correlated absorbance);
-// gulo v5.2 reuses the same numbers for MAPbBr3/FAPbBr3 as an approximation (the
-// Pb-Br framework dominates the UV band used), which is carried over here as-is.
+// Density, molar mass and intrinsic absorption coefficients are ported 1:1 from gulo
+// v5.2 (gulo/materials.py). The "intrinsic_absorption" values there are mu, an
+// intrinsic (linear) absorption coefficient in cm^-1 -- the absorption coefficient of
+// the pure nanocrystal material itself, NOT a molar extinction coefficient. Concentration
+// is therefore obtained via the nanocrystal volume-fraction form of Beer-Lambert used in
+// Maes et al., Chem. Mater. 2018, 30, 3952-3962 (SAXS-based size & concentration
+// determination of colloidal nanocrystals):
+//   A = mu * l * phi / ln(10)   =>   phi = A * ln(10) / (mu * l)
+// where phi is the nanocrystal volume fraction. Mass concentration follows directly
+// (c_mass = phi * density), and molar concentration from the molar mass.
 
 const CONC_MATERIALS = {
   CsPbBr3: {
     label: "CsPbBr₃", shape: "cube",
     density: 4.73, molarMass: 579.8,
-    epsilon: { 335: 1.59e5, 375: 1.04e5, 400: 7.7e4 },
-    epsNote: "ε(λ) from Maes et al., J. Phys. Chem. Lett. 2018, 9, 3093–3097 (gulo v5.2).",
+    mu: { 335: 1.59e5, 375: 1.04e5, 400: 7.7e4 },
+    muNote: "μ(λ) from Maes et al., J. Phys. Chem. Lett. 2018, 9, 3093–3097 (gulo v5.2).",
   },
   MAPbBr3: {
     label: "MAPbBr₃", shape: "cube",
     density: 3.83, molarMass: 479,
-    epsilon: { 335: 1.59e5, 375: 1.04e5, 400: 7.7e4 },
-    epsNote: "ε(λ) reused from CsPbBr₃ as an approximation (gulo v5.2 materials.py).",
+    mu: { 335: 1.59e5, 375: 1.04e5, 400: 7.7e4 },
+    muNote: "μ(λ) reused from CsPbBr₃ as an approximation (gulo v5.2 materials.py).",
   },
   FAPbBr3: {
     label: "FAPbBr₃", shape: "cube",
     density: 3.78, molarMass: 491.98,
-    epsilon: { 335: 1.59e5, 375: 1.04e5, 400: 7.7e4 },
-    epsNote: "ε(λ) reused from CsPbBr₃ as an approximation (gulo v5.2 materials.py).",
+    mu: { 335: 1.59e5, 375: 1.04e5, 400: 7.7e4 },
+    muNote: "μ(λ) reused from CsPbBr₃ as an approximation (gulo v5.2 materials.py).",
   },
   CsSnI3: {
     label: "CsSnI₃", shape: "cube",
     density: 4.39, molarMass: 632.3,
-    epsilon: { 700: 1e3 },
-    epsNote: "Preliminary, unreferenced value carried over from gulo v5.2 materials.py.",
+    mu: { 700: 1e3 },
+    muNote: "Preliminary, unreferenced value carried over from gulo v5.2 materials.py.",
   },
 };
 
@@ -47,7 +52,7 @@ const CONC_MATERIALS = {
   const selWavelength = document.getElementById("conc-sel-wavelength");
   const inAbsorbance = document.getElementById("conc-in-absorbance");
   const inPathlength = document.getElementById("conc-in-pathlength");
-  const epsNote = document.getElementById("conc-eps-note");
+  const muNote = document.getElementById("conc-eps-note");
   const absorbanceMolarOut = document.getElementById("conc-absorbance-molar");
   const citationEl = document.getElementById("conc-citation");
 
@@ -73,13 +78,13 @@ const CONC_MATERIALS = {
   function populateWavelengths() {
     const mat = currentMaterial();
     selWavelength.innerHTML = "";
-    Object.keys(mat.epsilon).forEach((wl) => {
+    Object.keys(mat.mu).forEach((wl) => {
       const opt = document.createElement("option");
       opt.value = wl;
-      opt.textContent = `${wl} nm  (ε = ${fmt(mat.epsilon[wl], 3)} M⁻¹cm⁻¹)`;
+      opt.textContent = `${wl} nm  (μ = ${fmt(mat.mu[wl], 3)} cm⁻¹)`;
       selWavelength.appendChild(opt);
     });
-    epsNote.textContent = mat.epsNote;
+    muNote.textContent = mat.muNote;
   }
 
   function nativeVolumeNm3(size, shape) {
@@ -87,17 +92,22 @@ const CONC_MATERIALS = {
   }
 
   // Monomer (formula-unit) concentration in mol/L, from whichever input mode is active.
+  // Absorbance mode uses the nanocrystal volume-fraction form of Beer-Lambert
+  // (Maes et al., Chem. Mater. 2018): A = mu*l*phi/ln(10), c_mass = phi*density.
   function getMonomerMolar() {
     if (mode === "direct") {
       const v = parseFloat(inMolar.value);
       return isFinite(v) && v > 0 ? v : NaN;
     }
     const mat = currentMaterial();
-    const eps = mat.epsilon[selWavelength.value];
+    const mu = mat.mu[selWavelength.value];
     const A = parseFloat(inAbsorbance.value);
     const l = parseFloat(inPathlength.value);
-    if (!isFinite(A) || !isFinite(l) || l <= 0 || !eps) return NaN;
-    return A / (eps * l);
+    if (!isFinite(A) || !isFinite(l) || l <= 0 || !mu) return NaN;
+    const phi = (A * Math.LN10) / (mu * l);       // nanocrystal volume fraction
+    const cMass_gPerCm3 = phi * mat.density;       // g/cm^3
+    const cMass_mgPerML = cMass_gPerCm3 * 1000;    // mg/mL (== g/L)
+    return cMass_mgPerML / mat.molarMass;          // mol/L
   }
 
   function compute() {
@@ -124,9 +134,13 @@ const CONC_MATERIALS = {
 
     // absorbance-mode readout
     if (mode === "absorbance") {
+      const mu = mat.mu[selWavelength.value];
+      const A = parseFloat(inAbsorbance.value);
+      const l = parseFloat(inPathlength.value);
+      const phi = isFinite(A) && isFinite(l) && l > 0 && mu ? (A * Math.LN10) / (mu * l) : NaN;
       const cAbs = getMonomerMolar();
       absorbanceMolarOut.textContent = isFinite(cAbs)
-        ? `${fmt(cAbs, 4)} mol/L  ≈  ${fmt(cAbs * mat.molarMass, 4)} mg/mL`
+        ? `φ ≈ ${fmt(phi, 4)} (volume fraction)  ·  ${fmt(cAbs, 4)} mol/L  ≈  ${fmt(cAbs * mat.molarMass, 4)} mg/mL`
         : "—";
     }
 

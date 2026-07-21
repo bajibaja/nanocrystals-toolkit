@@ -110,8 +110,9 @@ function createSpectrumWidget(container, opts) {
         class: "band-label",
       });
       t.textContent = b.label;
-      t.setAttribute("fill", "#8a94a3");
-      t.setAttribute("font-size", "12");
+      t.setAttribute("fill", "#e8edf3");
+      t.setAttribute("font-size", "14");
+      t.setAttribute("font-weight", "600");
       t.setAttribute("font-family", "inherit");
       svg.appendChild(t);
     }
@@ -123,11 +124,11 @@ function createSpectrumWidget(container, opts) {
     const x = f * W;
     svg.appendChild(el("line", {
       x1: x, x2: x, y1: barY + barH, y2: barY + barH + 6,
-      stroke: "#5c6673", "stroke-width": 1,
+      stroke: "#a7b0bc", "stroke-width": 1,
     }));
     const t = el("text", {
-      x, y: barY + barH + 20, "text-anchor": "middle",
-      fill: "#5c6673", "font-size": "11", "font-family": "var(--mono)",
+      x, y: barY + barH + 22, "text-anchor": "middle",
+      fill: "#c7cfd8", "font-size": "12.5", "font-family": "var(--mono)",
     });
     t.textContent = tk.label;
     svg.appendChild(t);

@@ -149,7 +149,15 @@ const MATERIALS = {
   CsSnI3: {
     label: "CsSnI₃",
     fullName: "Cesium tin iodide",
-    methods: {},
+    methods: {
+      SemiEmpirical: {
+        label: "Semi-empirical (Aubert et al. form)",
+        kind: "semiempirical", shape: "sphere",
+        params: { E_0: 1.4095, eps_inf: 7.24, d_Bohr: 6.495 },
+        range: [2.5, 15],
+        citation: `${AUBERT_CIT} (functional form); E₀/ε∞/d_Bohr fitted in-house (gulo v5.2 materials.py)`,
+      },
+    },
   },
 
   // ---- Cd-, Pb-, Hg-, In- and Si-based QDs, from Aubert et al. Table 1 & 2 -----
@@ -316,7 +324,7 @@ function buildSizingPlot(container, { sizes, energies, xLabel, yLabel, marker, c
     const xv = xMin + (i / NTICKS) * (xMax - xMin);
     const x = xPix(xv);
     svg.appendChild(el("line", { x1: x, x2: x, y1: mT, y2: mT + plotH, stroke: "#232a33", "stroke-width": 1 }));
-    const t = el("text", { x, y: mT + plotH + 18, "text-anchor": "middle", fill: "#8a94a3", "font-size": "11" });
+    const t = el("text", { x, y: mT + plotH + 18, "text-anchor": "middle", fill: "#c7cfd8", "font-size": "12.5" });
     t.textContent = xv.toFixed(1);
     svg.appendChild(t);
   }
@@ -324,14 +332,14 @@ function buildSizingPlot(container, { sizes, energies, xLabel, yLabel, marker, c
     const yv = yMin + (i / 5) * (yMax - yMin);
     const y = yPix(yv);
     svg.appendChild(el("line", { x1: mL, x2: mL + plotW, y1: y, y2: y, stroke: "#232a33", "stroke-width": 1 }));
-    const t = el("text", { x: mL - 8, y: y + 4, "text-anchor": "end", fill: "#8a94a3", "font-size": "11" });
+    const t = el("text", { x: mL - 8, y: y + 4, "text-anchor": "end", fill: "#c7cfd8", "font-size": "12.5" });
     t.textContent = yv.toFixed(2);
     svg.appendChild(t);
   }
 
   // axes
-  svg.appendChild(el("line", { x1: mL, x2: mL, y1: mT, y2: mT + plotH, stroke: "#5c6673", "stroke-width": 1.2 }));
-  svg.appendChild(el("line", { x1: mL, x2: mL + plotW, y1: mT + plotH, y2: mT + plotH, stroke: "#5c6673", "stroke-width": 1.2 }));
+  svg.appendChild(el("line", { x1: mL, x2: mL, y1: mT, y2: mT + plotH, stroke: "#a7b0bc", "stroke-width": 1.2 }));
+  svg.appendChild(el("line", { x1: mL, x2: mL + plotW, y1: mT + plotH, y2: mT + plotH, stroke: "#a7b0bc", "stroke-width": 1.2 }));
 
   // axis labels
   const xl = el("text", { x: mL + plotW / 2, y: H - 8, "text-anchor": "middle", fill: "#e8edf3", "font-size": "12" });
