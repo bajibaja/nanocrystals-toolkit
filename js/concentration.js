@@ -53,7 +53,9 @@ const CONC_MATERIALS = {
   const inAbsorbance = document.getElementById("conc-in-absorbance");
   const inPathlength = document.getElementById("conc-in-pathlength");
   const muNote = document.getElementById("conc-eps-note");
+  const absorbancePhiOut = document.getElementById("conc-absorbance-phi");
   const absorbanceMolarOut = document.getElementById("conc-absorbance-molar");
+  const absorbanceMassOut = document.getElementById("conc-absorbance-mass");
   const citationEl = document.getElementById("conc-citation");
 
   const resultUnits = document.getElementById("conc-result-units");
@@ -139,9 +141,9 @@ const CONC_MATERIALS = {
       const l = parseFloat(inPathlength.value);
       const phi = isFinite(A) && isFinite(l) && l > 0 && mu ? (A * Math.LN10) / (mu * l) : NaN;
       const cAbs = getMonomerMolar();
-      absorbanceMolarOut.textContent = isFinite(cAbs)
-        ? `φ ≈ ${fmt(phi, 4)} (volume fraction)  ·  ${fmt(cAbs, 4)} mol/L  ≈  ${fmt(cAbs * mat.molarMass, 4)} mg/mL`
-        : "—";
+      absorbancePhiOut.textContent = isFinite(phi) ? fmt(phi, 4) : "—";
+      absorbanceMolarOut.textContent = isFinite(cAbs) ? `${fmt(cAbs, 4)} mol/L` : "—";
+      absorbanceMassOut.textContent = isFinite(cAbs) ? `${fmt(cAbs * mat.molarMass, 4)} mg/mL` : "—";
     }
 
     const cMonomer = getMonomerMolar();
