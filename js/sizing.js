@@ -43,8 +43,8 @@ function power_energyFromSize(d, p) {
 
 // Maes et al. — inverse-polynomial law: size = 1 / (alpha*(E-E0)^gamma + beta) [solved as quadratic in 1/(E-E0)]
 // gulo's own getSizingInversePoly always takes np.minimum(root1, root2), which happens
-// to be the physical (positive) root for CsPbBr3/FAPbBr3's fitted coefficients (gamma <
-// 0 there) but silently returns a *negative* size for coefficient sets with gamma > 0
+// to be the physical (positive) root for CsPbBr3's fitted coefficients (gamma < 0
+// there) but silently returns a *negative* size for coefficient sets with gamma > 0
 // (e.g. the CsPbBr3 nanoplatelet fit) -- so this picks the smallest strictly positive
 // root instead, which reduces to the same answer whenever both roots are positive.
 function inversePoly_sizeFromEnergy(E, p) {
@@ -127,42 +127,6 @@ const MATERIALS = {
         params: { E_0: 2.6712, alpha: 4.04478, beta: 1.72225, gamma: 0.06591 },
         range: [2, 30],
         citation: "Tao et al. (unpublished); coefficients from gulo v5.2 materials.py",
-      },
-    },
-  },
-  MAPbBr3: {
-    label: "MAPbBr₃",
-    fullName: "Methylammonium lead bromide",
-    methods: {
-      SemiEmpirical: {
-        label: "Semi-empirical (Aubert et al.)",
-        kind: "semiempirical", shape: "sphere",
-        params: { E_0: 2.38, eps_inf: 7.5, d_Bohr: 6.18 },
-        range: [2.2, 14], citation: AUBERT_CIT,
-      },
-    },
-  },
-  FAPbBr3: {
-    label: "FAPbBr₃",
-    fullName: "Formamidinium lead bromide",
-    methods: {
-      SemiEmpirical: {
-        label: "Semi-empirical (Aubert et al.)",
-        kind: "semiempirical", shape: "sphere",
-        params: { E_0: 2.35, eps_inf: 8.2, d_Bohr: 5.4 },
-        range: [2.0, 14], citation: AUBERT_CIT,
-      },
-      InverseQuadratic_sphere: {
-        label: "Inverse polynomial (Maes et al.)",
-        kind: "inversepoly", shape: "sphere",
-        params: { E_0: 2.225, alpha: -1.294, beta: 0.963, gamma: -0.025 },
-        range: [2.5, 15], citation: MAES_CIT,
-      },
-      PowerLaw_sphere: {
-        label: "Power law (Akkerman et al.)",
-        kind: "power", shape: "sphere",
-        params: { E_0: 2.303, amplitude: 2.102, power: -0.659 },
-        range: [2.5, 15], citation: AKKERMAN_CIT,
       },
     },
   },
