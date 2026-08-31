@@ -44,9 +44,9 @@ function power_energyFromSize(d, p) {
 // Maes et al. — inverse-polynomial law: size = 1 / (alpha*(E-E0)^gamma + beta) [solved as quadratic in 1/(E-E0)]
 // gulo's own getSizingInversePoly always takes np.minimum(root1, root2), which happens
 // to be the physical (positive) root for CsPbBr3's fitted coefficients (gamma < 0
-// there) but silently returns a *negative* size for coefficient sets with gamma > 0
-// (e.g. the CsPbBr3 nanoplatelet fit) -- so this picks the smallest strictly positive
-// root instead, which reduces to the same answer whenever both roots are positive.
+// there) but can silently return a *negative* size for coefficient sets with gamma > 0
+// -- so this picks the smallest strictly positive root instead, which reduces to the
+// same answer whenever both roots are positive.
 function inversePoly_sizeFromEnergy(E, p) {
   const { E_0, alpha, beta, gamma } = p;
   const K = 1 / (E - E_0);
@@ -114,19 +114,6 @@ const MATERIALS = {
         kind: "power", shape: "cube",
         params: { E_0: 2.3815, amplitude: 1.904, power: -0.589 },
         range: [3, 16], citation: `${AKKERMAN_CIT} (functional form); parameters fit in-situ, cf. F. Montanarella et al., Nano Lett. 2023, 23, 667–676`,
-      },
-    },
-  },
-  NPLs_CsPbBr3: {
-    label: "CsPbBr₃ NPLs",
-    fullName: "Cesium lead bromide nanoplatelets",
-    methods: {
-      InverseQuadratic: {
-        label: "Inverse polynomial (Tao et al.)",
-        kind: "inversepoly", shape: "edge",
-        params: { E_0: 2.6712, alpha: 4.04478, beta: 1.72225, gamma: 0.06591 },
-        range: [2, 30],
-        citation: "Tao et al. (unpublished); coefficients from gulo v5.2 materials.py",
       },
     },
   },
@@ -469,10 +456,9 @@ function buildSizingPlot(container, { sizes, energies, xLabel, yLabel, marker, c
   function updateMethodNote() {
     const method = currentMethod();
     if (!method) { citationEl.textContent = ""; return; }
-    const shapeTxt = {
-      cube: "Returns a nanocube edge length.",
-      edge: "Returns a lateral platelet edge length (not the thickness).",
-    }[method.shape] || "Returns an equivalent-sphere diameter.";
+    const shapeTxt = method.shape === "cube"
+      ? "Returns a nanocube edge length."
+      : "Returns an equivalent-sphere diameter.";
     methodNote.textContent = `${shapeTxt} Valid roughly over ${method.range[0]}–${method.range[1]} nm.`;
     citationEl.textContent = method.citation;
     resetPlotRange();
@@ -533,7 +519,7 @@ function buildSizingPlot(container, { sizes, energies, xLabel, yLabel, marker, c
 
   function renderResult(size, energy, method) {
     if (direction === "e2d") {
-      const unitLabel = { cube: "nm cube edge", edge: "nm lateral edge" }[method.shape] || "nm diameter";
+      const unitLabel = method.shape === "cube" ? "nm cube edge" : "nm diameter";
       resultPrimary.textContent = `${fmt(size, 4)} ${unitLabel}`;
       // NB: gulo's own "equivalent sphere diameter" (2/sqrt3 * edge) equalizes the
       // confinement energy of a cube and a sphere (Aubert et al., eq. for E_Q); it does
@@ -544,13 +530,6 @@ function buildSizingPlot(container, { sizes, energies, xLabel, yLabel, marker, c
         const trueVolume = Math.pow(size, 3);
         resultSecondary.textContent = `volume ≈ ${fmt(trueVolume, 4)} nm³`;
         resultTertiary.textContent = `≈ ${fmt(dEquiv, 4)} nm confinement-equivalent sphere diameter`;
-      } else if (method.shape === "edge") {
-        // Nanoplatelets are anisotropic (thin sheets): this is the lateral edge length,
-        // not the thickness. Unlike a true nanocube, edge^3 does not give the real
-        // particle volume here (true volume needs the thickness too, which is not part
-        // of this sizing curve), so no volume is reported.
-        resultSecondary.textContent = "Lateral edge length — thickness is a separate quantity, not part of this sizing curve.";
-        resultTertiary.textContent = "";
       } else {
         const edgeEquiv = Shape.sphereToCube(size);
         const trueVolume = Shape.volSphere(size);
@@ -586,10 +565,7 @@ function buildSizingPlot(container, { sizes, energies, xLabel, yLabel, marker, c
       const e = energyFromSize(method, s);
       if (isFinite(e)) { sizes.push(s); energies.push(e); }
     }
-    const xLabel = {
-      cube: "Cube edge length (nm)",
-      edge: "Lateral edge length (nm)",
-    }[method.shape] || "Equivalent-sphere diameter (nm)";
+    const xLabel = method.shape === "cube" ? "Cube edge length (nm)" : "Equivalent-sphere diameter (nm)";
     let marker = null;
     if (size != null && energy != null) marker = { x: size, y: energy };
     buildSizingPlot(plotContainer, {
