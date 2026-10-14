@@ -117,6 +117,30 @@ const MATERIALS = {
       },
     },
   },
+  FAPbBr3: {
+    label: "FAPbBr₃",
+    fullName: "Formamidinium lead bromide",
+    methods: {
+      SemiEmpirical: {
+        label: "Semi-empirical (Aubert et al.)",
+        kind: "semiempirical", shape: "sphere",
+        params: { E_0: 2.35, eps_inf: 8.2, d_Bohr: 5.4 },
+        range: [2.0, 14], citation: AUBERT_CIT,
+      },
+      InverseQuadratic_sphere: {
+        label: "Inverse polynomial (Maes et al.)",
+        kind: "inversepoly", shape: "sphere",
+        params: { E_0: 2.225, alpha: -1.294, beta: 0.963, gamma: -0.025 },
+        range: [2.5, 15], citation: MAES_CIT,
+      },
+      PowerLaw_sphere: {
+        label: "Power law (Akkerman et al.)",
+        kind: "power", shape: "sphere",
+        params: { E_0: 2.303, amplitude: 2.102, power: -0.659 },
+        range: [2.5, 15], citation: AKKERMAN_CIT,
+      },
+    },
+  },
   CsSnI3: {
     label: "CsSnI₃",
     fullName: "Cesium tin iodide",
