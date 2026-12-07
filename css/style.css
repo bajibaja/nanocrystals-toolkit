@@ -1,25 +1,26 @@
 /* ============================================================
-   Quantum Dot Toolkit — same design system as the X-ray Toolbox:
-   light "paper" theme set in Computer Modern (the LaTeX font),
-   off-white page, ink text, hairline rules, booktabs-style tables.
+   Quantum Dot Toolkit: dark theme set in Computer Modern,
+   with the layout of the X-ray Toolbox.
    ============================================================ */
 
 @import url("../assets/fonts/cmu/cmu.css");
 
 :root {
-  --bg: #fbfaf5;            /* paper */
-  --bg-panel: #ffffff;
-  --bg-panel-2: #f4f2ea;
-  --bg-raised: #f6f4ec;     /* result boxes */
-  --border: #b9b3a2;
-  --border-soft: #dcd7c8;
-  --text: #1b1b1b;          /* ink */
-  --text-dim: #3d3d3d;
-  --text-faint: #6b6859;
-  --accent: #1d4f91;        /* hyperref blue */
-  --accent-dim: #2f68b0;
-  --accent-glow: rgba(29, 79, 145, 0.18);
-  --amber: #b3401a;         /* second ink: brick red, markers / highlights */
+  color-scheme: dark;       /* dark native dropdowns and scrollbars */
+  --bg: #0f1216;
+  --bg-header: #161b21;
+  --bg-panel: #1b2129;      /* cards */
+  --bg-panel-2: #232a33;    /* unit labels, code */
+  --bg-raised: #141920;     /* result boxes, plot background */
+  --bg-input: #10141a;
+  --border: #2f3844;
+  --border-soft: #262e38;
+  --text: #e8edf3;
+  --text-dim: #a7b0bc;
+  --text-faint: #8b96a2;
+  --accent: #3aa0ff;        /* links, focus, results */
+  --accent-glow: rgba(58, 160, 255, 0.25);
+  --amber: #ffd23a;         /* second ink: markers / highlights / warnings */
   --radius: 3px;
   --radius-sm: 2px;
   --tt: "CMU Typewriter", "Latin Modern Mono", "Courier New", monospace;
@@ -62,8 +63,8 @@ svg text { font-family: var(--serif); }
   position: sticky;
   top: 0;
   z-index: 50;
-  background: var(--bg);
-  border-bottom: 1.5px solid var(--text);
+  background: var(--bg-header);
+  border-bottom: 1px solid var(--border);
 }
 
 .header-inner {
@@ -147,7 +148,7 @@ main { flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: 32px 20
 .input-unit {
   display: flex;
   align-items: stretch;
-  background: #fff;
+  background: var(--bg-input);
   border: 0.75px solid var(--border);
   border-radius: var(--radius-sm);
 }
@@ -178,7 +179,7 @@ main { flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: 32px 20
 
 select {
   width: 100%;
-  background: #fff;
+  background: var(--bg-input);
   color: var(--text);
   border: 0.75px solid var(--border);
   border-radius: var(--radius-sm);
@@ -190,7 +191,7 @@ select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px
 
 .ghost-btn {
   margin-top: 6px;
-  background: #fff;
+  background: var(--bg-input);
   border: 0.75px solid var(--border);
   color: var(--text);
   font-family: var(--serif);
@@ -210,7 +211,7 @@ select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px
 }
 .dir-btn {
   flex: 1;
-  background: #fff;
+  background: var(--bg-input);
   border: none;
   border-right: 0.75px solid var(--border);
   color: var(--text-dim);
@@ -220,8 +221,8 @@ select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px
   cursor: pointer;
 }
 .dir-btn:last-child { border-right: none; }
-.dir-btn:hover { color: var(--accent); }
-.dir-btn.active { background: var(--text); color: #fff; }
+.dir-btn:not(.active):hover { color: var(--accent); }
+.dir-btn.active { background: var(--accent); color: var(--bg); font-weight: 700; }
 
 .method-note { font-size: 15px; color: var(--text-faint); font-style: italic; margin: 0 0 14px; line-height: 1.45; min-height: 1em; }
 .method-note.warn { color: var(--amber); }
@@ -244,7 +245,7 @@ select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px
 .citation { font-size: 14px; color: var(--text-faint); line-height: 1.5; }
 
 .not-reviewed {
-  background: #fff4e0;
+  background: rgba(255, 210, 58, 0.09);
   border: 0.75px solid var(--amber);
   border-left: 4px solid var(--amber);
   color: var(--text);
@@ -283,7 +284,7 @@ select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px
 .formula .katex { font-size: 1.08em; }
 
 /* booktabs-style table */
-.ref-table { width: 100%; border-collapse: collapse; font-size: 16px; margin: 8px 0; border-top: 1.5px solid var(--text); border-bottom: 1.5px solid var(--text); }
+.ref-table { width: 100%; border-collapse: collapse; font-size: 16px; margin: 8px 0; border-top: 1.5px solid var(--text-faint); border-bottom: 1.5px solid var(--text-faint); }
 .ref-table td { padding: 4px 10px; vertical-align: top; }
 .ref-table td:first-child { font-weight: 700; white-space: nowrap; width: 1%; }
 
@@ -293,7 +294,7 @@ select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px
 .spectrum-plot { display: block; width: 100%; height: auto; cursor: crosshair; touch-action: none; }
 .spectrum-readout { margin-top: 10px; font-size: 16px; color: var(--text); }
 
-.sizing-plot { background: #fff; border: 0.75px solid var(--border-soft); padding: 4px; }
+.sizing-plot { background: var(--bg-raised); border: 0.75px solid var(--border-soft); padding: 4px; }
 .sizing-plot svg { display: block; width: 100%; height: auto; }
 
 .plot-range-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
@@ -343,15 +344,15 @@ select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px
 
 /* ---------------- footer ---------------- */
 
-.site-footer { border-top: 1.5px solid var(--text); padding: 20px 20px 36px; }
+.site-footer { border-top: 1px solid var(--border); padding: 20px 20px 36px; }
 .footer-inner { max-width: 1180px; margin: 0 auto; font-size: 15px; color: var(--text-faint); line-height: 1.55; }
 
 /* ---------------- data table (excitons) ---------------- */
 
 .table-scroll { overflow-x: auto; }
-.data-table { width: 100%; border-collapse: collapse; font-size: 17px; border-top: 1.5px solid var(--text); border-bottom: 1.5px solid var(--text); }
+.data-table { width: 100%; border-collapse: collapse; font-size: 17px; border-top: 1.5px solid var(--text-faint); border-bottom: 1.5px solid var(--text-faint); }
 .data-table th, .data-table td { text-align: left; padding: 5px 10px; white-space: nowrap; }
-.data-table thead th { border-bottom: 0.75px solid var(--text); font-size: 15.5px; }
+.data-table thead th { border-bottom: 0.75px solid var(--text-faint); font-size: 15.5px; }
 .data-table td:last-child { font-weight: 700; font-size: 21px; color: var(--accent); }
 .table-notes { margin: 8px 0 14px; padding-left: 18px; font-size: 14.5px; font-style: italic; color: var(--text-faint); line-height: 1.45; }
 

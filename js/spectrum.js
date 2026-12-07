@@ -100,7 +100,7 @@ function createSpectrumWidget(container, opts) {
     if (b.from > opts.min) {
       svg.appendChild(el("line", {
         x1: f0 * W, x2: f0 * W, y1: barY, y2: barY + barH,
-        stroke: "#fbfaf5", "stroke-width": 1.5, "stroke-opacity": 0.55,
+        stroke: "#0f1216", "stroke-width": 1.5, "stroke-opacity": 0.55,
       }));
     }
     const mid = (f0 + f1) / 2 * W;
@@ -110,7 +110,7 @@ function createSpectrumWidget(container, opts) {
         class: "band-label",
       });
       t.textContent = b.label;
-      t.setAttribute("fill", "#1b1b1b");
+      t.setAttribute("fill", "#e8edf3");
       t.setAttribute("font-size", "18");
       t.setAttribute("font-weight", "600");
       t.setAttribute("font-family", "inherit");
@@ -124,11 +124,11 @@ function createSpectrumWidget(container, opts) {
     const x = f * W;
     svg.appendChild(el("line", {
       x1: x, x2: x, y1: barY + barH, y2: barY + barH + 6,
-      stroke: "#1b1b1b", "stroke-width": 1,
+      stroke: "#a7b0bc", "stroke-width": 1,
     }));
     const t = el("text", {
       x, y: barY + barH + 24, "text-anchor": f < 0.02 ? "start" : f > 0.98 ? "end" : "middle",
-      fill: "#3d3d3d", "font-size": "17", "font-family": "var(--mono)",
+      fill: "#c7cfd8", "font-size": "17", "font-family": "var(--mono)",
     });
     t.textContent = tk.label;
     svg.appendChild(t);
@@ -138,11 +138,11 @@ function createSpectrumWidget(container, opts) {
   const cursorG = el("g", { class: "cursor-group" });
   const cursorLine = el("line", {
     y1: barY - 6, y2: barY + barH + 6,
-    stroke: "#1b1b1b", "stroke-width": 2.2,
+    stroke: "#ffffff", "stroke-width": 2.2,
   });
   const cursorHandle = el("circle", {
     cy: barY + barH / 2, r: 7,
-    fill: "#ffffff", stroke: "#1b1b1b", "stroke-width": 2,
+    fill: "#ffffff", stroke: "#0f1216", "stroke-width": 2,
   });
   cursorG.appendChild(cursorLine);
   cursorG.appendChild(cursorHandle);
