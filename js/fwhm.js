@@ -42,16 +42,16 @@
     const approx = (NM_EV / (peak * peak)) * width;
     const cm1 = Conv.evToCm1(exact);
 
-    resultExact.textContent = `${fmt(exact, 4)} eV  (${fmt(exact * 1000, 4)} meV)`;
-    resultApprox.textContent = `${fmt(approx, 4)} eV  (${fmt(approx * 1000, 4)} meV)`;
-    resultCm1.textContent = `${fmt(cm1, 5)} cm⁻¹`;
+    setSup(resultExact, `${sci(exact, 4)} eV  (${sci(exact * 1000, 4)} meV)`);
+    setSup(resultApprox, `${sci(approx, 4)} eV  (${sci(approx * 1000, 4)} meV)`);
+    setSup(resultCm1, `${sci(cm1, 5)} cm⁻¹`);
 
     const diffPct = (Math.abs(exact - approx) / exact) * 100;
     if (diffPct > 2) {
-      note.textContent = `Exact and linear-approximation values differ by ${fmt(diffPct, 3)}% here — FWHM is a sizeable fraction of the peak position, so use the exact value.`;
+      setSup(note, `Exact and linear-approximation values differ by ${sci(diffPct, 3)}% here — FWHM is a sizeable fraction of the peak position, so use the exact value.`);
       note.classList.add("warn");
     } else {
-      note.textContent = `Exact and linear-approximation values agree to within ${fmt(diffPct, 3)}%.`;
+      setSup(note, `Exact and linear-approximation values agree to within ${sci(diffPct, 3)}%.`);
     }
   }
 

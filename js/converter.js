@@ -101,9 +101,9 @@
     widgetUvVisNir.update(nm);
     widgetFullEM.update(nm);
 
-    const summary = `${fmt(nm, 5)} nm  ·  ${fmt(Conv.nmToEv(nm), 4)} eV  ·  ${fmt(Conv.nmToCm1(nm), 5)} cm⁻¹  ·  ${fmt(Conv.nmToHz(nm) / 1e12, 4)} THz`;
-    readout1.textContent = summary;
-    readout2.textContent = summary;
+    const summary = `${sci(nm, 5)} nm  ·  ${sci(Conv.nmToEv(nm), 4)} eV  ·  ${sci(Conv.nmToCm1(nm), 5)} cm⁻¹  ·  ${sci(Conv.nmToHz(nm) / 1e12, 4)} THz`;
+    setSup(readout1, summary);
+    setSup(readout2, summary);
 
     window.dispatchEvent(new CustomEvent("gulo:nm-changed", { detail: { nm } }));
   }

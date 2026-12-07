@@ -83,7 +83,7 @@ const CONC_MATERIALS = {
     Object.keys(mat.mu).forEach((wl) => {
       const opt = document.createElement("option");
       opt.value = wl;
-      opt.textContent = `${wl} nm  (μ = ${fmt(mat.mu[wl], 3)} cm⁻¹)`;
+      opt.textContent = `${wl} nm  (μ = ${sci(mat.mu[wl], 3)} cm⁻¹)`;
       selWavelength.appendChild(opt);
     });
     muNote.textContent = mat.muNote;
@@ -130,9 +130,9 @@ const CONC_MATERIALS = {
     const unitsPerNC = molesPerNC * PHYS.N_A;
 
     const equivLabel = mat.shape === "cube"
-      ? `≈ ${fmt(Shape.cubeToSphere(size), 4)} nm confinement-equivalent sphere diameter`
-      : `≈ ${fmt(Shape.sphereToCube(size), 4)} nm confinement-equivalent cube edge`;
-    sizeInfo.textContent = `volume ≈ ${fmt(volNm3, 4)} nm³  ·  ${equivLabel}`;
+      ? `≈ ${sci(Shape.cubeToSphere(size), 4)} nm confinement-equivalent sphere diameter`
+      : `≈ ${sci(Shape.sphereToCube(size), 4)} nm confinement-equivalent cube edge`;
+    setSup(sizeInfo, `volume ≈ ${sci(volNm3, 4)} nm³  ·  ${equivLabel}`);
 
     // absorbance-mode readout
     if (mode === "absorbance") {
@@ -141,9 +141,9 @@ const CONC_MATERIALS = {
       const l = parseFloat(inPathlength.value);
       const phi = isFinite(A) && isFinite(l) && l > 0 && mu ? (A * Math.LN10) / (mu * l) : NaN;
       const cAbs = getMonomerMolar();
-      absorbancePhiOut.textContent = isFinite(phi) ? fmt(phi, 4) : "—";
-      absorbanceMolarOut.textContent = isFinite(cAbs) ? `${fmt(cAbs, 4)} mol/L` : "—";
-      absorbanceMassOut.textContent = isFinite(cAbs) ? `${fmt(cAbs * mat.molarMass, 4)} mg/mL` : "—";
+      setSup(absorbancePhiOut, isFinite(phi) ? sci(phi, 4) : "—");
+      setSup(absorbanceMolarOut, isFinite(cAbs) ? `${sci(cAbs, 4)} mol/L` : "—");
+      setSup(absorbanceMassOut, isFinite(cAbs) ? `${sci(cAbs * mat.molarMass, 4)} mg/mL` : "—");
     }
 
     const cMonomer = getMonomerMolar();
@@ -156,15 +156,15 @@ const CONC_MATERIALS = {
     const cNC_perML = (cNC_molar * PHYS.N_A) / 1000;        // particles / mL
     const cMass = cMonomer * mat.molarMass;                 // mg/mL == g/L
 
-    resultUnits.textContent = fmt(unitsPerNC, 4);
-    resultNcMolar.textContent = `${fmt(cNC_molar, 4)} mol/L`;
-    resultNcNumber.textContent = `${fmt(cNC_perML, 4)} particles/mL`;
-    resultMass.textContent = `${fmt(cMass, 4)} mg/mL`;
+    setSup(resultUnits, sci(unitsPerNC, 4));
+    setSup(resultNcMolar, `${sci(cNC_molar, 4)} mol/L`);
+    setSup(resultNcNumber, `${sci(cNC_perML, 4)} particles/mL`);
+    setSup(resultMass, `${sci(cMass, 4)} mg/mL`);
 
     const vol = parseFloat(inVolume.value);
     if (isFinite(vol) && vol > 0) {
       totalBox.style.display = "";
-      resultTotal.textContent = `${fmt(cNC_perML * vol, 4)} nanocrystals`;
+      setSup(resultTotal, `${sci(cNC_perML * vol, 4)} nanocrystals`);
     } else {
       totalBox.style.display = "none";
     }

@@ -36,3 +36,23 @@ function fmt(x, sig = 4) {
   const digits = Math.max(0, sig - Math.floor(Math.log10(abs)) - 1);
   return x.toFixed(Math.min(digits, 6));
 }
+
+// For text on screen: same rounding as fmt(), with a real exponent ("8.00 × 10⁻¹⁴").
+// Input fields keep fmt(), because their value has to be parsed back.
+function sci(x, sig = 4) {
+  return fmt(x, sig).replace(/e([+-])(\d+)$/, (_, sign, digits) =>
+    " × 10" + (sign === "-" ? "⁻" : "") + [...digits].map((d) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[d]).join(""));
+}
+
+// Writes text into an element with exponents as true <sup> elements. The page font draws the
+// Unicode superscript digits at mismatched sizes, so they are swapped for ordinary digits.
+function setSup(node, text) {
+  node.textContent = "";
+  String(text).split(/([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)/).forEach((part, i) => {
+    if (!part) return;
+    if (i % 2 === 0) { node.appendChild(document.createTextNode(part)); return; }
+    const sup = document.createElement("sup");
+    sup.textContent = [...part].map((c) => (c === "⁻" ? "−" : "⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c))).join("");
+    node.appendChild(sup);
+  });
+}

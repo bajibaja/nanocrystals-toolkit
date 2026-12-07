@@ -53,6 +53,7 @@ h1, h2, h3 { font-weight: 700; margin: 0 0 0.5em; color: var(--text); font-famil
 p { line-height: 1.55; color: var(--text-dim); margin: 0.6em 0; }
 code { font-family: var(--tt); font-size: 0.85em; color: var(--text); background: var(--bg-panel-2); padding: 0.05em 0.3em; }
 sub { font-size: 0.72em; line-height: 0; vertical-align: -0.28em; }
+sup { font-size: 0.72em; line-height: 0; vertical-align: 0.55em; }
 svg text { font-family: var(--serif); }
 
 /* ---------------- header / nav ---------------- */
@@ -308,7 +309,8 @@ select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px
 .home-hero-powered { color: var(--amber); font-size: 16px; font-style: italic; margin-bottom: 10px; }
 .home-hero p { font-size: 19px; margin: 0; }
 
-.home-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.home-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+@media (max-width: 900px) { .home-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 720px) { .home-grid { grid-template-columns: 1fr; } }
 
 .home-card {
@@ -343,3 +345,17 @@ select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px
 
 .site-footer { border-top: 1.5px solid var(--text); padding: 20px 20px 36px; }
 .footer-inner { max-width: 1180px; margin: 0 auto; font-size: 15px; color: var(--text-faint); line-height: 1.55; }
+
+/* ---------------- data table (excitons) ---------------- */
+
+.table-scroll { overflow-x: auto; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 17px; border-top: 1.5px solid var(--text); border-bottom: 1.5px solid var(--text); }
+.data-table th, .data-table td { text-align: left; padding: 5px 10px; white-space: nowrap; }
+.data-table thead th { border-bottom: 0.75px solid var(--text); font-size: 15.5px; }
+.data-table td:last-child { font-weight: 700; font-size: 21px; color: var(--accent); }
+.table-notes { margin: 8px 0 14px; padding-left: 18px; font-size: 14.5px; font-style: italic; color: var(--text-faint); line-height: 1.45; }
+
+/* seven tabs: use the full width so the whole nav stays visible on a laptop screen */
+.header-inner { max-width: 1360px; gap: 18px; }
+.tab-btn { padding: 0 8px; gap: 5px; font-size: 15.5px; }
+.tab-btn .pill.warn { font-size: 11px; padding: 0 4px; }

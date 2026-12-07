@@ -544,7 +544,7 @@ function buildSizingPlot(container, { sizes, energies, xLabel, yLabel, marker, c
   function renderResult(size, energy, method) {
     if (direction === "e2d") {
       const unitLabel = method.shape === "cube" ? "nm cube edge" : "nm diameter";
-      resultPrimary.textContent = `${fmt(size, 4)} ${unitLabel}`;
+      setSup(resultPrimary, `${sci(size, 4)} ${unitLabel}`);
       // NB: gulo's own "equivalent sphere diameter" (2/sqrt3 * edge) equalizes the
       // confinement energy of a cube and a sphere (Aubert et al., eq. for E_Q); it does
       // NOT conserve volume. True particle volume must use the native shape (edge^3 for
@@ -552,17 +552,17 @@ function buildSizingPlot(container, { sizes, energies, xLabel, yLabel, marker, c
       if (method.shape === "cube") {
         const dEquiv = Shape.cubeToSphere(size);
         const trueVolume = Math.pow(size, 3);
-        resultSecondary.textContent = `volume ≈ ${fmt(trueVolume, 4)} nm³`;
-        resultTertiary.textContent = `≈ ${fmt(dEquiv, 4)} nm confinement-equivalent sphere diameter`;
+        setSup(resultSecondary, `volume ≈ ${sci(trueVolume, 4)} nm³`);
+        setSup(resultTertiary, `≈ ${sci(dEquiv, 4)} nm confinement-equivalent sphere diameter`);
       } else {
         const edgeEquiv = Shape.sphereToCube(size);
         const trueVolume = Shape.volSphere(size);
-        resultSecondary.textContent = `volume ≈ ${fmt(trueVolume, 4)} nm³`;
-        resultTertiary.textContent = `≈ ${fmt(edgeEquiv, 4)} nm confinement-equivalent cube edge`;
+        setSup(resultSecondary, `volume ≈ ${sci(trueVolume, 4)} nm³`);
+        setSup(resultTertiary, `≈ ${sci(edgeEquiv, 4)} nm confinement-equivalent cube edge`);
       }
     } else {
-      resultPrimary.textContent = `${fmt(energy, 4)} eV`;
-      resultSecondary.textContent = `≈ ${fmt(Conv.evToNm(energy), 5)} nm  ·  ${fmt(Conv.evToNm(energy) ? 1e7 / Conv.evToNm(energy) : NaN, 5)} cm⁻¹`;
+      setSup(resultPrimary, `${sci(energy, 4)} eV`);
+      setSup(resultSecondary, `≈ ${sci(Conv.evToNm(energy), 5)} nm  ·  ${sci(Conv.evToNm(energy) ? 1e7 / Conv.evToNm(energy) : NaN, 5)} cm⁻¹`);
       resultTertiary.textContent = "";
     }
   }

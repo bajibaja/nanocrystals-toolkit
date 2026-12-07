@@ -28,6 +28,7 @@
       <button class="tab-btn" data-tab="tab-converter" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12c2-5 4-5 6 0s4 5 6 0 4-5 6 0"/></svg>Energy / λ</button>
       <button class="tab-btn" data-tab="tab-sizing" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 4c3 10 8 14 18 15"/><circle cx="7" cy="11.5" r="1.6"/><circle cx="17" cy="18.3" r="3"/></svg>Sizing curve</button>
       <button class="tab-btn" data-tab="tab-concentration" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 3h6M10 3v6l-5.5 10a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7 15h10"/></svg>Concentration <span class="pill warn">not reviewed</span></button>
+      <button class="tab-btn" data-tab="tab-excitons" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M13 2L5 13h6l-1 9 8-11h-6z"/></svg>Excitons ⟨N⟩ <span class="pill warn">not reviewed</span></button>
       <button class="tab-btn" data-tab="tab-fwhm" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 19c5 0 5-14 10-14s5 14 10 14"/><path d="M7.5 12h9" stroke-dasharray="2 2"/></svg>Linewidth</button>
       <button class="tab-btn" data-tab="tab-references" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg>References</button>
     </nav>
@@ -60,6 +61,11 @@
         <svg class="home-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 3h6M10 3v6l-5.5 10a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7 15h10"/></svg>
         <span class="home-card-title">Concentration <span class="pill warn">not reviewed yet</span></span>
         <span class="home-card-desc">Formula-unit, mass and nanocrystal (particle) concentrations, from a direct value or from an absorbance measurement.</span>
+      </button>
+      <button class="home-card" data-goto="tab-excitons" type="button">
+        <svg class="home-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M13 2L5 13h6l-1 9 8-11h-6z"/></svg>
+        <span class="home-card-title">Excitons per Nanocrystal <span class="pill warn">not reviewed yet</span></span>
+        <span class="home-card-desc">Average exciton occupancy ⟨N⟩ for CsPbBr₃ or CsPbI₃ nanocubes under pulsed or CW excitation, from the power, wavelength and objective NA.</span>
       </button>
       <button class="home-card" data-goto="tab-fwhm" type="button">
         <svg class="home-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 19c5 0 5-14 10-14s5 14 10 14"/><path d="M7.5 12h9" stroke-dasharray="2 2"/></svg>
@@ -449,6 +455,156 @@
     </div>
   </section>
 
+  <section id="tab-excitons" class="tab-panel">
+    <div class="panel-header">
+      <h1>Excitons per Nanocrystal ⟨N⟩</h1>
+      <p class="lede">Average number of excitons in one nanocube at the centre of a Gaussian focus, for a pulsed laser (per pulse) or a CW source (steady state).</p>
+    </div>
+
+    <div class="not-reviewed" role="note"><strong>Not proofread yet.</strong> Check any ⟨N⟩ from this page independently before using it. The cross sections differ strongly between papers.</div>
+
+    <div class="panel-grid sizing-grid">
+
+      <div class="card">
+        <h2>Sample &amp; excitation</h2>
+        <div class="direction-toggle" id="nex-halide-toggle">
+          <button type="button" class="dir-btn active" data-halide="Br">Bromide (CsPbBr₃)</button>
+          <button type="button" class="dir-btn" data-halide="I">Iodide (CsPbI₃)</button>
+        </div>
+        <div class="field-row">
+          <label for="nex-in-edge">Nanocrystal edge length</label>
+          <div class="input-unit">
+            <input type="text" inputmode="decimal" id="nex-in-edge" value="10">
+            <span class="unit">nm</span>
+          </div>
+        </div>
+        <div class="direction-toggle" id="nex-source-toggle">
+          <button type="button" class="dir-btn active" data-source="pulsed">Pulsed laser</button>
+          <button type="button" class="dir-btn" data-source="cw">CW source</button>
+        </div>
+        <div class="field-row">
+          <label for="nex-in-power">Average excitation power</label>
+          <div class="input-unit">
+            <input type="text" inputmode="decimal" id="nex-in-power" value="10">
+            <span class="unit">nW</span>
+          </div>
+        </div>
+        <div id="nex-row-rep">
+        <div class="field-row">
+          <label for="nex-in-rep">Repetition rate</label>
+          <div class="input-unit">
+            <input type="text" inputmode="decimal" id="nex-in-rep" value="10">
+            <span class="unit">MHz</span>
+          </div>
+        </div>
+        </div>
+        <div id="nex-row-lifetime" style="display:none;">
+        <div class="field-row">
+          <label for="nex-in-lifetime">Exciton lifetime τ</label>
+          <div class="input-unit">
+            <input type="text" inputmode="decimal" id="nex-in-lifetime" value="5">
+            <span class="unit">ns</span>
+          </div>
+        </div>
+        </div>
+        <div class="field-row">
+          <label for="nex-in-wavelength">Excitation wavelength</label>
+          <div class="input-unit">
+            <input type="text" inputmode="decimal" id="nex-in-wavelength" value="400">
+            <span class="unit">nm</span>
+          </div>
+        </div>
+        <h2>Focal spot (Gaussian)</h2>
+        <div class="direction-toggle" id="nex-spot-toggle">
+          <button type="button" class="dir-btn active" data-spot="na">From objective NA</button>
+          <button type="button" class="dir-btn" data-spot="measured">Measured radius</button>
+        </div>
+        <div id="nex-row-na">
+        <div class="field-row">
+          <label for="nex-in-na">Numerical aperture</label>
+          <div class="input-unit">
+            <input type="text" inputmode="decimal" id="nex-in-na" value="0.8">
+            <span class="unit">NA</span>
+          </div>
+        </div>
+        </div>
+        <div id="nex-row-radius" style="display:none;">
+        <div class="field-row">
+          <label for="nex-in-radius">1/e² intensity radius</label>
+          <div class="input-unit">
+            <input type="text" inputmode="decimal" id="nex-in-radius" value="600">
+            <span class="unit">nm</span>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 id="nex-table-title">⟨N⟩ per pulse</h2>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead><tr><th>Cross section from</th><th>μ<sub>i</sub> (cm⁻¹)</th><th>σ (cm²)</th><th id="nex-col-rate" style="display:none;">Absorbed (s⁻¹)</th><th>⟨N⟩</th></tr></thead>
+            <tbody id="nex-table-body"></tbody>
+          </table>
+        </div>
+        <ul class="table-notes" id="nex-ref-notes"></ul>
+        <div id="nex-warnings"></div>
+
+        <div class="result-pair">
+          <div class="result-box">
+            <div class="result-line secondary">Spot radius w (1/e²)</div>
+            <div class="result-line" id="nex-out-radius">—</div>
+          </div>
+          <div class="result-box" id="nex-box-fluence">
+            <div class="result-line secondary">Peak fluence per pulse</div>
+            <div class="result-line" id="nex-out-fluence">—</div>
+          </div>
+          <div class="result-box">
+            <div class="result-line secondary" id="nex-label-photons">Peak photon fluence per pulse</div>
+            <div class="result-line" id="nex-out-photons">—</div>
+          </div>
+          <div class="result-box">
+            <div class="result-line secondary" id="nex-label-intensity">Peak time-averaged intensity</div>
+            <div class="result-line" id="nex-out-intensity">—</div>
+          </div>
+        </div>
+      </div>
+
+      <details class="card help-panel">
+        <summary>How is this calculated?</summary>
+
+        <div class="help-block">
+          <h3>Average exciton occupancy</h3>
+          <p>The absorption cross section times the number of photons per unit area in one pulse:</p>
+          <div class="formula">\[ \langle N\rangle = \sigma\,\frac{F}{h\nu} \qquad \sigma = \mu_i\, L^{3} \qquad h\nu = \frac{hc}{\lambda} \]</div>
+          <p class="fine">μ_i is the intrinsic absorption coefficient at 400 nm from the chosen paper, L the cube edge length.</p>
+        </div>
+
+        <div class="help-block">
+          <h3>Peak fluence of a Gaussian focus</h3>
+          <p>With pulse energy P/f<sub>rep</sub> and 1/e² intensity radius w:</p>
+          <div class="formula">\[ F = \frac{P / f_{rep}}{\pi w^{2}/2} \]</div>
+          <p class="fine">This is the fluence at the centre of the spot, so it applies to a nanocrystal sitting there. Written with the FWHM diameter D it reads F = 4 ln2 · (P/f) / (π D²), as in J. Phys. Chem. C 2018, 122, 12106–12113.</p>
+        </div>
+
+        <div class="help-block">
+          <h3>CW source</h3>
+          <p>With continuous excitation, excitons are created at a constant rate and decay with lifetime τ, so the steady-state average is:</p>
+          <div class="formula">\[ \langle N\rangle = \sigma\,\frac{I}{h\nu}\,\tau \qquad I = \frac{P}{\pi w^{2}/2} \]</div>
+          <p class="fine">I is the intensity at the centre of the spot. Valid for ⟨N⟩ ≪ 1, where one single-exciton lifetime describes the decay.</p>
+        </div>
+
+        <div class="help-block">
+          <h3>Spot size from the objective NA</h3>
+          <p>A diffraction-limited focus, approximated by a Gaussian of the same FWHM:</p>
+          <div class="formula">\[ \mathrm{FWHM} = \frac{0.51\,\lambda}{\mathrm{NA}} \qquad w = \frac{\mathrm{FWHM}}{\sqrt{2\ln 2}} \]</div>
+          <p class="fine">This assumes the objective's back aperture is filled. If you have imaged the spot, use "Measured radius" instead.</p>
+        </div>
+      </details>
+
+    </div>
+  </section>
+
   <!-- ============================== TAB 4 : FWHM CONVERTER ============================== -->
   <section id="tab-fwhm" class="tab-panel">
     <div class="panel-header">
@@ -578,6 +734,25 @@
       </div>
 
       <div class="card full-width">
+        <h2>Absorption cross sections (excitons ⟨N⟩)</h2>
+        <div class="ref-item">
+          <div class="ref-title">Light Absorption Coefficient of CsPbBr₃ Perovskite Nanocrystals</div>
+          <div class="ref-meta">J. Maes <em>et al. J. Phys. Chem. Lett.</em> <strong>2018</strong>, <em>9</em>, 3093–3097.</div>
+          <a class="ref-link" href="https://doi.org/10.1021/acs.jpclett.8b01065" target="_blank" rel="noopener">doi.org/10.1021/acs.jpclett.8b01065 →</a>
+        </div>
+        <div class="ref-item">
+          <div class="ref-title">Spectral and Dynamical Properties of Single Excitons, Biexcitons, and Trions in Cesium–Lead-Halide Perovskite Quantum Dots</div>
+          <div class="ref-meta">N. S. Makarov <em>et al. Nano Lett.</em> <strong>2016</strong>, <em>16</em>, 2349–2362.</div>
+          <a class="ref-link" href="https://doi.org/10.1021/acs.nanolett.5b05077" target="_blank" rel="noopener">doi.org/10.1021/acs.nanolett.5b05077 →</a>
+        </div>
+        <div class="ref-item">
+          <div class="ref-title">Very Robust Spray-Synthesized CsPbI₃ Quantum Emitters with Ultrahigh Room-Temperature Cavity-Free Brightness and Self-Healing Ability</div>
+          <div class="ref-meta">B.-W. Hsu <em>et al. ACS Nano</em> <strong>2021</strong>, <em>15</em>, 11358–11368.</div>
+          <a class="ref-link" href="https://doi.org/10.1021/acsnano.1c00733" target="_blank" rel="noopener">doi.org/10.1021/acsnano.1c00733 →</a>
+        </div>
+      </div>
+
+      <div class="card full-width">
         <h2>Concentration determination</h2>
         <div class="ref-item">
           <div class="ref-title">Size and Concentration Determination of Colloidal Nanocrystals by Small-Angle X-ray Scattering</div>
@@ -601,6 +776,7 @@
 <script src="js/sizing.js"></script>
 <script src="js/concentration.js"></script>
 <script src="js/fwhm.js"></script>
+<script src="js/excitons.js"></script>
 <script src="js/main.js"></script>
 
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
