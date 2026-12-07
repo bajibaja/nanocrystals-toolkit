@@ -318,30 +318,30 @@ function buildSizingPlot(container, { sizes, energies, xLabel, yLabel, marker, c
   for (let i = 0; i <= NTICKS; i++) {
     const xv = xMin + (i / NTICKS) * (xMax - xMin);
     const x = xPix(xv);
-    svg.appendChild(el("line", { x1: x, x2: x, y1: mT, y2: mT + plotH, stroke: "#232a33", "stroke-width": 1 }));
-    const t = el("text", { x, y: mT + plotH + 18, "text-anchor": "middle", fill: "#c7cfd8", "font-size": "12.5" });
+    svg.appendChild(el("line", { x1: x, x2: x, y1: mT, y2: mT + plotH, stroke: "#dcd7c8", "stroke-width": 1 }));
+    const t = el("text", { x, y: mT + plotH + 18, "text-anchor": "middle", fill: "#3d3d3d", "font-size": "12.5" });
     t.textContent = xv.toFixed(1);
     svg.appendChild(t);
   }
   for (let i = 0; i <= 5; i++) {
     const yv = yMin + (i / 5) * (yMax - yMin);
     const y = yPix(yv);
-    svg.appendChild(el("line", { x1: mL, x2: mL + plotW, y1: y, y2: y, stroke: "#232a33", "stroke-width": 1 }));
-    const t = el("text", { x: mL - 8, y: y + 4, "text-anchor": "end", fill: "#c7cfd8", "font-size": "12.5" });
+    svg.appendChild(el("line", { x1: mL, x2: mL + plotW, y1: y, y2: y, stroke: "#dcd7c8", "stroke-width": 1 }));
+    const t = el("text", { x: mL - 8, y: y + 4, "text-anchor": "end", fill: "#3d3d3d", "font-size": "12.5" });
     t.textContent = yv.toFixed(2);
     svg.appendChild(t);
   }
 
   // axes
-  svg.appendChild(el("line", { x1: mL, x2: mL, y1: mT, y2: mT + plotH, stroke: "#a7b0bc", "stroke-width": 1.2 }));
-  svg.appendChild(el("line", { x1: mL, x2: mL + plotW, y1: mT + plotH, y2: mT + plotH, stroke: "#a7b0bc", "stroke-width": 1.2 }));
+  svg.appendChild(el("line", { x1: mL, x2: mL, y1: mT, y2: mT + plotH, stroke: "#1b1b1b", "stroke-width": 1.2 }));
+  svg.appendChild(el("line", { x1: mL, x2: mL + plotW, y1: mT + plotH, y2: mT + plotH, stroke: "#1b1b1b", "stroke-width": 1.2 }));
 
   // axis labels
-  const xl = el("text", { x: mL + plotW / 2, y: H - 8, "text-anchor": "middle", fill: "#e8edf3", "font-size": "12" });
+  const xl = el("text", { x: mL + plotW / 2, y: H - 8, "text-anchor": "middle", fill: "#1b1b1b", "font-size": "12" });
   xl.textContent = xLabel;
   svg.appendChild(xl);
   const yl = el("text", {
-    x: 16, y: mT + plotH / 2, "text-anchor": "middle", fill: "#e8edf3", "font-size": "12",
+    x: 16, y: mT + plotH / 2, "text-anchor": "middle", fill: "#1b1b1b", "font-size": "12",
     transform: `rotate(-90 16 ${mT + plotH / 2})`,
   });
   yl.textContent = yLabel;
@@ -349,7 +349,7 @@ function buildSizingPlot(container, { sizes, energies, xLabel, yLabel, marker, c
 
   // curve — split into a solid segment within the model's citation-recommended range
   // and dashed/faded segments for whatever the user has extended the plot range into.
-  const color = curveColor || "#3aa0ff";
+  const color = curveColor || "#1d4f91";
   const [recLo, recHi] = recommendedRange || [xMin, xMax];
   function segPath(indices) {
     let d = "";
@@ -374,9 +374,9 @@ function buildSizingPlot(container, { sizes, energies, xLabel, yLabel, marker, c
   // marker (always built so it can be cheaply repositioned on hover, without
   // rebuilding the whole plot every pointermove)
   const hasMarker = marker && isFinite(marker.x) && isFinite(marker.y);
-  const markerVLine = el("line", { y1: mT, y2: mT + plotH, stroke: "#ffd23a", "stroke-width": 1, "stroke-dasharray": "4 3", opacity: hasMarker ? "0.6" : "0" });
-  const markerHLine = el("line", { x1: mL, x2: mL + plotW, stroke: "#ffd23a", "stroke-width": 1, "stroke-dasharray": "4 3", opacity: hasMarker ? "0.6" : "0" });
-  const markerDot = el("circle", { r: 6, fill: "#ffd23a", stroke: "#0f1216", "stroke-width": 2, opacity: hasMarker ? "1" : "0" });
+  const markerVLine = el("line", { y1: mT, y2: mT + plotH, stroke: "#b3401a", "stroke-width": 1, "stroke-dasharray": "4 3", opacity: hasMarker ? "0.6" : "0" });
+  const markerHLine = el("line", { x1: mL, x2: mL + plotW, stroke: "#b3401a", "stroke-width": 1, "stroke-dasharray": "4 3", opacity: hasMarker ? "0.6" : "0" });
+  const markerDot = el("circle", { r: 6, fill: "#b3401a", stroke: "#ffffff", "stroke-width": 2, opacity: hasMarker ? "1" : "0" });
   svg.appendChild(markerVLine);
   svg.appendChild(markerHLine);
   svg.appendChild(markerDot);
@@ -420,7 +420,7 @@ function buildSizingPlot(container, { sizes, energies, xLabel, yLabel, marker, c
   const selMaterial = document.getElementById("sel-material");
   const selMethod = document.getElementById("sel-method");
   const methodNote = document.getElementById("method-note");
-  const dirButtons = document.querySelectorAll(".dir-btn");
+  const dirButtons = document.querySelectorAll("#direction-toggle .dir-btn");
   const rowEnergyInput = document.getElementById("row-energy-input");
   const rowEnergyWl = document.getElementById("row-energy-wl");
   const rowSizeInput = document.getElementById("row-size-input");
@@ -593,7 +593,7 @@ function buildSizingPlot(container, { sizes, energies, xLabel, yLabel, marker, c
     let marker = null;
     if (size != null && energy != null) marker = { x: size, y: energy };
     buildSizingPlot(plotContainer, {
-      sizes, energies, xLabel, yLabel: "Band-gap energy (eV)", marker, curveColor: "#3aa0ff",
+      sizes, energies, xLabel, yLabel: "Band-gap energy (eV)", marker, curveColor: "#1d4f91",
       method, recommendedRange: method.range,
       // Dragging/hovering the plot itself is a second way to explore the curve: it
       // writes straight back into the input fields (without rebuilding the plot on
