@@ -360,3 +360,8 @@ select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px
 .header-inner { max-width: 1360px; gap: 18px; }
 .tab-btn { padding: 0 8px; gap: 5px; font-size: 15.5px; }
 .tab-btn .pill.warn { font-size: 11px; padding: 0 4px; }
+
+/* user-defined sizing coefficients */
+.custom-coeffs { border-left: 3px solid var(--amber); padding-left: 12px; margin-bottom: 16px; }
+.custom-coeffs .field-row { margin-bottom: 8px; }
+.custom-coeffs .input-unit .unit { min-width: 92px; justify-content: center; }

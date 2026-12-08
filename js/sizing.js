@@ -51,6 +51,7 @@ function inversePoly_sizeFromEnergy(E, p) {
   const { E_0, alpha, beta, gamma } = p;
   const K = 1 / (E - E_0);
   const a = gamma, b = beta, c = alpha - K;
+  if (a === 0) return -c / b > 0 ? -c / b : NaN;   // linear when gamma = 0
   let delta = b * b - 4 * a * c;
   if (delta < 0) delta = 0;
   const sq = Math.sqrt(delta);
@@ -290,6 +291,42 @@ const MATERIALS = {
   },
 };
 
+// ---- user-defined coefficients ----------------------------------------------
+// The three models with editable coefficients, starting from the CsPbBr3 values.
+
+const custom = (label, kind, params) => ({
+  label, kind, params, shape: "sphere", range: [2, 20], custom: true,
+  citation: "Your own coefficients (the starting values are those of CsPbBr₃).",
+});
+
+MATERIALS.Custom = {
+  label: "Custom",
+  fullName: "your own coefficients",
+  methods: {
+    SemiEmpirical: custom("Semi-empirical (Aubert et al. form)", "semiempirical",
+      { E_0: 2.38, eps_inf: 7.3, d_Bohr: 6.1 }),
+    InversePoly: custom("Inverse polynomial (Maes et al. form)", "inversepoly",
+      { E_0: 2.25, alpha: -1.26, beta: 0.996, gamma: -0.0324 }),
+    PowerLaw: custom("Power law (Akkerman et al. form)", "power",
+      { E_0: 2.3815, amplitude: 1.904, power: -0.589 }),
+  },
+};
+
+// input fields shown for each model: [parameter, symbol, unit]
+const COEFF_FIELDS = {
+  semiempirical: [["E_0", "E₀, bulk gap", "eV"], ["eps_inf", "ε∞, optical dielectric constant", "–"], ["d_Bohr", "d₀, Bohr diameter", "nm"]],
+  inversepoly: [["E_0", "E₀", "eV"], ["alpha", "α", "eV⁻¹"], ["beta", "β", "eV⁻¹ nm⁻¹"], ["gamma", "γ", "eV⁻¹ nm⁻²"]],
+  power: [["E_0", "E₀", "eV"], ["amplitude", "A", "nm eV⁻ᵖ"], ["power", "p", "–"]],
+};
+
+// every coefficient filled in, and none that would make the model undefined
+function coefficientsValid({ kind, params }) {
+  if (!Object.values(params).every(Number.isFinite)) return false;
+  if (kind === "semiempirical") return params.E_0 !== 0 && params.eps_inf > 0 && params.d_Bohr > 0;
+  if (kind === "power") return params.amplitude > 0 && params.power !== 0;
+  return params.beta !== 0 || params.gamma !== 0;
+}
+
 // ---- plot ---------------------------------------------------------------
 
 function buildSizingPlot(container, { sizes, energies, xLabel, yLabel, marker, curveColor, method, recommendedRange, onScrub }) {
@@ -436,6 +473,9 @@ function buildSizingPlot(container, { sizes, energies, xLabel, yLabel, marker, c
   const plotMinInput = document.getElementById("sizing-plot-min");
   const plotMaxInput = document.getElementById("sizing-plot-max");
   const plotResetBtn = document.getElementById("sizing-plot-reset");
+  const coeffBox = document.getElementById("custom-coeffs");
+  const coeffFields = document.getElementById("custom-coeff-fields");
+  const coeffShape = document.getElementById("custom-shape");
 
   let direction = "e2d";
   let lastResult = null;
@@ -479,13 +519,51 @@ function buildSizingPlot(container, { sizes, energies, xLabel, yLabel, marker, c
 
   function updateMethodNote() {
     const method = currentMethod();
+    renderCoefficientFields(method);
     if (!method) { citationEl.textContent = ""; return; }
+    describeMethod(method);
+    citationEl.textContent = method.citation;
+    resetPlotRange();
+  }
+
+  function describeMethod(method) {
     const shapeTxt = method.shape === "cube"
       ? "Returns a nanocube edge length."
       : "Returns an equivalent-sphere diameter.";
-    methodNote.textContent = `${shapeTxt} Valid roughly over ${method.range[0]}–${method.range[1]} nm.`;
-    citationEl.textContent = method.citation;
-    resetPlotRange();
+    methodNote.textContent = method.custom
+      ? `${shapeTxt} No validated range: check the curve against your own data.`
+      : `${shapeTxt} Valid roughly over ${method.range[0]}–${method.range[1]} nm.`;
+  }
+
+  function renderCoefficientFields(method) {
+    const show = Boolean(method && method.custom);
+    coeffBox.style.display = show ? "" : "none";
+    coeffFields.innerHTML = "";
+    if (!show) return;
+    COEFF_FIELDS[method.kind].forEach(([key, symbol, unit]) => {
+      const row = document.createElement("div");
+      row.className = "field-row";
+      const label = document.createElement("label");
+      label.textContent = symbol;
+      label.htmlFor = `coeff-${key}`;
+      const wrap = document.createElement("div");
+      wrap.className = "input-unit";
+      const input = document.createElement("input");
+      input.type = "text";
+      input.id = `coeff-${key}`;
+      input.value = Number.isFinite(method.params[key]) ? method.params[key] : "";
+      const unitEl = document.createElement("span");
+      unitEl.className = "unit";
+      unitEl.textContent = unit;
+      input.addEventListener("input", () => {
+        method.params[key] = Number(input.value.trim() || NaN);
+        compute();
+      });
+      wrap.append(input, unitEl);
+      row.append(label, wrap);
+      coeffFields.appendChild(row);
+    });
+    coeffShape.value = method.shape;
   }
 
   function setDirection(dir) {
@@ -508,6 +586,14 @@ function buildSizingPlot(container, { sizes, energies, xLabel, yLabel, marker, c
       return;
     }
 
+    if (method.custom && !coefficientsValid(method)) {
+      resultPrimary.textContent = "Fill in all coefficients with usable values";
+      resultSecondary.textContent = "";
+      resultTertiary.textContent = "";
+      plotContainer.innerHTML = "";
+      return;
+    }
+
     let sizeVal, energyVal;
     if (direction === "e2d") {
       energyVal = parseFloat(sizingInEnergy.value);
@@ -517,7 +603,14 @@ function buildSizingPlot(container, { sizes, energies, xLabel, yLabel, marker, c
         resultTertiary.textContent = "";
       } else {
         sizeVal = sizeFromEnergy(method, energyVal);
-        renderResult(sizeVal, energyVal, method);
+        if (isFinite(sizeVal) && sizeVal > 0) {
+          renderResult(sizeVal, energyVal, method);
+        } else {
+          sizeVal = undefined;
+          resultPrimary.textContent = "No positive size at this energy with these coefficients";
+          resultSecondary.textContent = "";
+          resultTertiary.textContent = "";
+        }
       }
     } else {
       sizeVal = parseFloat(sizingInSize.value);
@@ -587,14 +680,17 @@ function buildSizingPlot(container, { sizes, energies, xLabel, yLabel, marker, c
     for (let i = 0; i <= N; i++) {
       const s = lo + (i / N) * (hi - lo);
       const e = energyFromSize(method, s);
-      if (isFinite(e)) { sizes.push(s); energies.push(e); }
+      // arbitrary coefficients can put poles in the range: keep only physical points
+      const usable = isFinite(e) && (!method.custom || (e > method.params.E_0 && e - method.params.E_0 < 10));
+      if (usable) { sizes.push(s); energies.push(e); }
     }
+    if (sizes.length < 2) { plotContainer.textContent = "No physical curve in this plot range."; return; }
     const xLabel = method.shape === "cube" ? "Cube edge length (nm)" : "Equivalent-sphere diameter (nm)";
     let marker = null;
     if (size != null && energy != null) marker = { x: size, y: energy };
     buildSizingPlot(plotContainer, {
       sizes, energies, xLabel, yLabel: "Band-gap energy (eV)", marker, curveColor: "#3aa0ff",
-      method, recommendedRange: method.range,
+      method, recommendedRange: method.custom ? null : method.range,
       // Dragging/hovering the plot itself is a second way to explore the curve: it
       // writes straight back into the input fields (without rebuilding the plot on
       // every pointer move — only the marker is repositioned during the scrub).
@@ -613,6 +709,13 @@ function buildSizingPlot(container, { sizes, energies, xLabel, yLabel, marker, c
 
   selMaterial.addEventListener("change", () => { populateMethods(); compute(); });
   selMethod.addEventListener("change", () => { updateMethodNote(); compute(); });
+
+  coeffShape.addEventListener("change", () => {
+    const method = currentMethod();
+    method.shape = coeffShape.value;
+    describeMethod(method);
+    compute();
+  });
 
   plotMinInput.addEventListener("input", compute);
   plotMaxInput.addEventListener("input", compute);

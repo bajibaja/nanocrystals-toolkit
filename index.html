@@ -55,7 +55,7 @@
       <button class="home-card" data-goto="tab-sizing" type="button">
         <svg class="home-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 4c3 10 8 14 18 15"/><circle cx="7" cy="11.5" r="1.6"/><circle cx="17" cy="18.3" r="3"/></svg>
         <span class="home-card-title">Nanocrystal Sizing Curve</span>
-        <span class="home-card-desc">Convert between nanocrystal size and band-gap energy, with semi-empirical (Aubert), inverse-polynomial (Maes) and power-law (Akkerman) models across 14 materials.</span>
+        <span class="home-card-desc">Convert between nanocrystal size and band-gap energy, with semi-empirical (Aubert), inverse-polynomial (Maes) and power-law (Akkerman) models across 14 materials, or with your own coefficients.</span>
       </button>
       <button class="home-card" data-goto="tab-concentration" type="button">
         <svg class="home-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 3h6M10 3v6l-5.5 10a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7 15h10"/></svg>
@@ -204,6 +204,17 @@
         </div>
 
         <div id="method-note" class="method-note"></div>
+
+        <div id="custom-coeffs" class="custom-coeffs" style="display:none;">
+          <div id="custom-coeff-fields"></div>
+          <div class="field-row">
+            <label for="custom-shape">The size in this model is a</label>
+            <select id="custom-shape">
+              <option value="sphere">sphere diameter</option>
+              <option value="cube">cube edge length</option>
+            </select>
+          </div>
+        </div>
 
         <div class="direction-toggle" id="direction-toggle">
           <button type="button" class="dir-btn active" data-dir="e2d">Energy → Size</button>
